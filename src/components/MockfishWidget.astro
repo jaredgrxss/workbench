@@ -429,33 +429,30 @@
   }
 
   .piece-tabs {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
-    border: 1.5px solid var(--rule-2);
-    background: var(--term-bg);
+    gap: 0.35rem;
   }
 
   .p-btn {
-    border: 0;
-    border-right: 1px solid var(--rule-2);
-    background: transparent;
+    border: 1px solid var(--rule-2);
+    background: var(--term-bg);
     color: var(--ink-2);
     font-family: var(--f-mono);
     font-size: 0.72rem;
     padding: 0.32rem 0.58rem;
     cursor: pointer;
-  }
-
-  .p-btn:last-child {
-    border-right: 0;
+    transition: border-color 130ms ease, color 130ms ease, background-color 130ms ease;
   }
 
   .p-btn:hover {
-    color: var(--accent-electric);
+    border-color: var(--rule-strong);
+    color: var(--ink);
   }
 
   .p-btn.is-on {
     background: var(--ink);
+    border-color: var(--ink);
     color: var(--bg);
     font-weight: 600;
   }

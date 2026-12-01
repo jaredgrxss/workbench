@@ -112,7 +112,7 @@ const years = Array.from(new Set(substackEssays.map((e) => e.year))).sort((a, b)
 <style>
   .feat-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
     gap: 1.5rem;
   }
 
@@ -180,28 +180,29 @@ const years = Array.from(new Set(substackEssays.map((e) => e.year))).sort((a, b)
   }
 
   .topic-tabs {
-    display: inline-flex;
+    display: flex;
     flex-wrap: wrap;
-    border: 1.5px solid var(--rule-2);
-    background: var(--surface);
+    gap: 0.45rem;
   }
 
   .t-btn {
-    border: 0;
-    border-right: 1px solid var(--rule-2);
-    background: transparent;
+    border: 1px solid var(--rule-2);
+    background: var(--surface);
     color: var(--ink-2);
     font-size: 0.74rem;
-    padding: 0.42rem 0.78rem;
+    padding: 0.4rem 0.78rem;
     cursor: pointer;
+    transition: border-color 130ms ease, color 130ms ease, background-color 130ms ease;
   }
 
-  .t-btn:last-child {
-    border-right: 0;
+  .t-btn:hover {
+    border-color: var(--rule-strong);
+    color: var(--ink);
   }
 
   .t-btn.is-on {
     background: var(--ink);
+    border-color: var(--ink);
     color: var(--bg);
     font-weight: 600;
   }
