@@ -225,6 +225,7 @@ const maxYearTotal = Math.max(...profile.githubByYear.map((g) => g.total));
 
   .eng-duo {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
     margin-top: 3.5rem;
     align-items: start;
@@ -232,7 +233,7 @@ const maxYearTotal = Math.max(...profile.githubByYear.map((g) => g.total));
 
   @media (min-width: 58rem) {
     .eng-duo {
-      grid-template-columns: 1.1fr 1fr;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
       gap: 3.5rem;
     }
   }
