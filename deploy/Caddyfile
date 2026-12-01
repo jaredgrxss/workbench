@@ -1,0 +1,21 @@
+# Static site block for jaredgrxss.com — automatic HTTPS via Let's Encrypt.
+# Include or paste into /etc/caddy/Caddyfile on your VPS and run `sudo systemctl reload caddy`.
+
+jaredgrxss.com {
+	root * /var/www/jaredgrxss.com/current
+	encode zstd gzip
+
+	@immutable path /_astro/*
+	header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+	}
+
+	file_server
+}
+
+www.jaredgrxss.com {
+	redir https://jaredgrxss.com{uri} permanent
+}

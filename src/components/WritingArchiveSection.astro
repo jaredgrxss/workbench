@@ -1,0 +1,292 @@
+---
+import { substackEssays } from '../data/writing';
+import { profile } from '../data/jared';
+
+const featured = substackEssays.filter((e) => e.featured);
+const topics = ['All', 'Systems', 'Engineering', 'Building', 'Craft'] as const;
+const years = Array.from(new Set(substackEssays.map((e) => e.year))).sort((a, b) => b - a);
+---
+
+<section id="writing" class="section wrap" aria-labelledby="writing-h" data-writing-archive>
+  <header class="sec-head">
+    <div class="sec-top">
+      <h2 id="writing-h" class="sec-title">Writing</h2>
+      <span class="sec-kicker">{substackEssays.length} published essays on Substack</span>
+    </div>
+    <p class="sec-lede">
+      Essays published on <a href={profile.links.substack} target="_blank" rel="noreferrer" class="u-link">jaredblogs.substack.com</a> — covering chess engines, solo SaaS architecture, Neovim, Ruby on Rails, and engineering craft. Plus self-hosted <a href="/writing" class="u-link">MDX + KaTeX lab notes</a>.
+    </p>
+  </header>
+
+  <div class="feat-grid">
+    {
+      featured.map((essay) => (
+        <a href={essay.url} target="_blank" rel="noreferrer" class="feat-card plate-box">
+          <div class="feat-meta mono">
+            <span class="feat-topic">{essay.topic}</span>
+            <span>{essay.date}</span>
+          </div>
+          <h3 class="display feat-title">{essay.title}</h3>
+          <p class="feat-desc">{essay.summary}</p>
+          <span class="feat-read mono">Read on Substack ↗</span>
+        </a>
+      ))
+    }
+  </div>
+
+  <div class="arch-head">
+    <h3 class="display arch-title">Archive</h3>
+    <div class="topic-tabs mono" role="group" aria-label="Filter essays by topic">
+      {
+        topics.map((topic, i) => (
+          <button
+            type="button"
+            class:list={['t-btn', { 'is-on': i === 0 }]}
+            data-essay-filter={topic.toLowerCase()}
+            aria-pressed={i === 0 ? 'true' : 'false'}
+          >
+            {topic}
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="years-wrap">
+    {
+      years.map((year) => {
+        const rows = substackEssays.filter((e) => e.year === year);
+        return (
+          <div class="yr-group" data-yr-group>
+            <h4 class="display yr-h">{year}</h4>
+            <ol class="essay-list">
+              {rows.map((essay) => (
+                <li class="essay-row" data-essay-topic={essay.topic.toLowerCase()}>
+                  <a href={essay.url} target="_blank" rel="noreferrer" class="essay-link">
+                    <span class="e-date mono">{essay.date}</span>
+                    <span class="e-main">
+                      <span class="e-title">{essay.title}</span>
+                      <span class="e-sum">{essay.summary}</span>
+                    </span>
+                    <span class="e-topic mono">{essay.topic}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        );
+      })
+    }
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-writing-archive]');
+  if (root) {
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-essay-filter]'));
+    const rows = Array.from(root.querySelectorAll<HTMLElement>('[data-essay-topic]'));
+    const groups = Array.from(root.querySelectorAll<HTMLElement>('[data-yr-group]'));
+
+    for (const btn of btns) {
+      btn.addEventListener('click', () => {
+        const chosen = btn.dataset.essayFilter || 'all';
+        for (const b of btns) {
+          const on = b === btn;
+          b.classList.toggle('is-on', on);
+          b.setAttribute('aria-pressed', String(on));
+        }
+        for (const row of rows) {
+          row.hidden = chosen !== 'all' && row.dataset.essayTopic !== chosen;
+        }
+        for (const grp of groups) {
+          const anyVisible = Array.from(
+            grp.querySelectorAll<HTMLElement>('[data-essay-topic]')
+          ).some((r) => !r.hidden);
+          grp.hidden = !anyVisible;
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+    gap: 1.5rem;
+  }
+
+  .feat-card {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+  }
+
+  .feat-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  .feat-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+
+  .feat-topic {
+    color: var(--ink-2);
+    font-weight: 500;
+  }
+
+  .feat-title {
+    font-size: 1.48rem;
+    line-height: 1.1;
+  }
+
+  .feat-desc {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  .feat-read {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    font-size: 0.76rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .feat-card:hover .feat-read {
+    color: var(--accent-electric);
+  }
+
+  .arch-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.25rem;
+    margin-top: 3.75rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .arch-title {
+    font-size: var(--step-3);
+  }
+
+  .topic-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1.5px solid var(--rule-2);
+    background: var(--surface);
+  }
+
+  .t-btn {
+    border: 0;
+    border-right: 1px solid var(--rule-2);
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 0.74rem;
+    padding: 0.42rem 0.78rem;
+    cursor: pointer;
+  }
+
+  .t-btn:last-child {
+    border-right: 0;
+  }
+
+  .t-btn.is-on {
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  .years-wrap {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .yr-group[hidden] {
+    display: none;
+  }
+
+  .yr-h {
+    font-size: 1.55rem;
+    color: var(--ink-2);
+    margin: 0 0 0.75rem;
+  }
+
+  .essay-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1.5px solid var(--rule-2);
+  }
+
+  .essay-row {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .essay-row[hidden] {
+    display: none;
+  }
+
+  .essay-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.35rem 1.75rem;
+    padding-block: 1.15rem;
+    align-items: baseline;
+  }
+
+  @media (min-width: 50rem) {
+    .essay-link {
+      grid-template-columns: 6.5rem minmax(0, 1fr) 7.5rem;
+    }
+  }
+
+  .essay-link:hover .e-title {
+    color: var(--accent-electric);
+  }
+
+  .e-date {
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+
+  .e-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .e-title {
+    font-family: var(--f-display);
+    color: var(--ink);
+    font-size: 1.12rem;
+    font-weight: 600;
+    transition: color 130ms ease;
+  }
+
+  .e-sum {
+    color: var(--ink-2);
+    font-size: 0.91rem;
+    max-width: 58ch;
+  }
+
+  .e-topic {
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+
+  @media (min-width: 50rem) {
+    .e-topic {
+      text-align: right;
+    }
+  }
+</style>

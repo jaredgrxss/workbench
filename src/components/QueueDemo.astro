@@ -1,0 +1,193 @@
+---
+// Interactive M/M/1 queueing latency visualizer embedded directly inside MDX essays.
+---
+
+<figure class="queue-demo" data-queue-demo>
+  <div class="demo-head">
+    <div>
+      <strong class="demo-title">Interactive M/M/1 Utilization Curve</strong>
+      <p class="demo-sub">Drag utilization ρ toward 1.0 to see how quickly queueing latency explodes.</p>
+    </div>
+    <div class="demo-readout mono">
+      <span>ρ = <strong data-q-rho>0.75</strong></span>
+      <span>E[W] = <strong data-q-wait>4.0×</strong> service time</span>
+    </div>
+  </div>
+
+  <div class="demo-controls">
+    <label for="rho-slider" class="mono">Utilization</label>
+    <input
+      id="rho-slider"
+      type="range"
+      min="10"
+      max="96"
+      value="75"
+      step="1"
+      data-q-slider
+    />
+    <span class="mono" data-q-pct>75%</span>
+  </div>
+
+  <svg viewBox="0 0 560 190" class="demo-svg" role="img" aria-label="M/M/1 response time multiplier versus utilization">
+    <defs>
+      <linearGradient id="curve-fill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#cc6d4d" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#cc6d4d" stop-opacity="0.0" />
+      </linearGradient>
+    </defs>
+
+    <line x1="46" y1="158" x2="536" y2="158" stroke="#353530" stroke-width="1" />
+    <line x1="46" y1="20" x2="46" y2="158" stroke="#353530" stroke-width="1" />
+    <line x1="46" y1="112" x2="536" y2="112" stroke="#22221f" stroke-width="1" stroke-dasharray="3 4" />
+    <line x1="46" y1="66" x2="536" y2="66" stroke="#22221f" stroke-width="1" stroke-dasharray="3 4" />
+
+    <text x="40" y="161" text-anchor="end" class="axis-txt">1×</text>
+    <text x="40" y="115" text-anchor="end" class="axis-txt">10×</text>
+    <text x="40" y="69" text-anchor="end" class="axis-txt">20×</text>
+    <text x="46" y="176" text-anchor="start" class="axis-txt">0.1</text>
+    <text x="285" y="176" text-anchor="middle" class="axis-txt">0.5</text>
+    <text x="536" y="176" text-anchor="end" class="axis-txt">0.96</text>
+
+    <path data-q-area fill="url(#curve-fill)" />
+    <path data-q-curve fill="none" stroke="#f2efe9" stroke-width="2" />
+    <line data-q-guide x1="0" y1="20" x2="0" y2="158" stroke="#cc6d4d" stroke-width="1.2" stroke-dasharray="3 3" />
+    <circle data-q-dot cx="0" cy="0" r="5" fill="#cc6d4d" stroke="#141413" stroke-width="2" />
+  </svg>
+
+  <figcaption class="demo-foot mono" data-q-summary>
+    At 75% utilization, an average request waits 3.0× its own processing time in the queue (4.0× total).
+  </figcaption>
+</figure>
+
+<script>
+  const demos = document.querySelectorAll<HTMLElement>('[data-queue-demo]');
+  for (const el of demos) {
+    const slider = el.querySelector<HTMLInputElement>('[data-q-slider]');
+    const rhoOut = el.querySelector<HTMLElement>('[data-q-rho]');
+    const pctOut = el.querySelector<HTMLElement>('[data-q-pct]');
+    const waitOut = el.querySelector<HTMLElement>('[data-q-wait]');
+    const summaryOut = el.querySelector<HTMLElement>('[data-q-summary]');
+    const curvePath = el.querySelector<SVGPathElement>('[data-q-curve]');
+    const areaPath = el.querySelector<SVGPathElement>('[data-q-area]');
+    const dot = el.querySelector<SVGCircleElement>('[data-q-dot]');
+    const guide = el.querySelector<SVGLineElement>('[data-q-guide]');
+
+    if (!slider || !curvePath || !areaPath || !dot || !guide) continue;
+
+    const xForRho = (r: number) => 46 + ((r - 0.1) / 0.86) * 490;
+    const yForMult = (m: number) => {
+      const clamped = Math.min(28, Math.max(1, m));
+      return 158 - ((clamped - 1) / 27) * 136;
+    };
+
+    const pts: string[] = [];
+    for (let i = 10; i <= 96; i++) {
+      const r = i / 100;
+      const m = 1 / (1 - r);
+      pts.push(`${i === 10 ? 'M' : 'L'} ${xForRho(r).toFixed(1)} ${yForMult(m).toFixed(1)}`);
+    }
+    const lineD = pts.join(' ');
+    curvePath.setAttribute('d', lineD);
+    areaPath.setAttribute('d', `${lineD} L ${xForRho(0.96).toFixed(1)} 158 L 46 158 Z`);
+
+    const update = () => {
+      const pct = Number(slider.value);
+      const r = pct / 100;
+      const totalMult = 1 / (1 - r);
+      const queueMult = r / (1 - r);
+      const x = xForRho(r);
+      const y = yForMult(totalMult);
+
+      dot.setAttribute('cx', x.toFixed(1));
+      dot.setAttribute('cy', y.toFixed(1));
+      guide.setAttribute('x1', x.toFixed(1));
+      guide.setAttribute('x2', x.toFixed(1));
+
+      if (rhoOut) rhoOut.textContent = r.toFixed(2);
+      if (pctOut) pctOut.textContent = `${pct}%`;
+      if (waitOut) waitOut.textContent = `${totalMult.toFixed(1)}×`;
+      if (summaryOut) {
+        summaryOut.textContent = `At ${pct}% utilization, an average request spends ${queueMult.toFixed(1)}× its own processing time waiting in line (${totalMult.toFixed(1)}× total latency).`;
+      }
+    };
+
+    slider.addEventListener('input', update);
+    update();
+  }
+</script>
+
+<style>
+  .queue-demo {
+    margin: 2rem 0;
+    padding: 1.3rem 1.4rem;
+    background: var(--surface);
+    border: 1px solid var(--rule-2);
+  }
+
+  .demo-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .demo-title {
+    font-family: var(--f-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .demo-sub {
+    margin: 0.25rem 0 0;
+    font-size: 0.85rem;
+    color: var(--ink-2);
+  }
+
+  .demo-readout {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+    font-size: 0.8rem;
+    color: var(--ink-2);
+  }
+
+  .demo-readout strong {
+    color: var(--accent-electric);
+  }
+
+  .demo-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-top: 1rem;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+  }
+
+  .demo-controls input[type='range'] {
+    flex: 1;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .demo-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: 0.85rem;
+  }
+
+  .axis-txt {
+    fill: #687080;
+    font-family: var(--f-mono);
+    font-size: 10px;
+  }
+
+  .demo-foot {
+    margin-top: 0.75rem;
+    font-size: 0.76rem;
+    color: var(--ink-2);
+  }
+</style>

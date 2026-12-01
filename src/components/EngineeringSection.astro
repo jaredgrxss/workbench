@@ -1,0 +1,517 @@
+---
+import { profile } from '../data/jared';
+
+const maxYearTotal = Math.max(...profile.githubByYear.map((g) => g.total));
+---
+
+<section id="engineering" class="section wrap" aria-labelledby="eng-h">
+  <header class="sec-head">
+    <div class="sec-top">
+      <h2 id="eng-h" class="sec-title">Engineering</h2>
+      <span class="sec-kicker">Production scale &amp; GitHub activity</span>
+    </div>
+    <p class="sec-lede">
+      Backend systems across payments, compliance automation, serverless billing, and data pipelines — paired with verified commit velocity from GitHub.
+    </p>
+  </header>
+
+  {/* 4 Bold KPI Callouts */}
+  <dl class="kpi-strip">
+    {
+      profile.kpis.map((k) => (
+        <div class="kpi-cell">
+          <dt>{k.label}</dt>
+          <dd class="display kpi-val">{k.value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  <p class="kpi-src mono">
+    Verified counts from github.com/jaredgrxss and production systems at AppFolio &amp; Realtor.com.
+  </p>
+
+  {/* Duo: Roles & Credentials + Horizontal Proportional GitHub Telemetry Bar Chart */}
+  <div class="eng-duo">
+    <div>
+      <h3 class="display sub-h">Roles &amp; credentials</h3>
+      <dl class="roles-list">
+        {
+          profile.rolesSummary.map((r) => (
+            <div class="role-row">
+              <dt>{r.title}</dt>
+              <dd class="mono">{r.period}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+
+    <div class="chart-card plate-box">
+      <div class="chart-head">
+        <div>
+          <h3 class="display chart-title">GitHub contributions</h3>
+          <p class="chart-sub mono">2,542 in the past 12 months · 3,059 total</p>
+        </div>
+        <a
+          href={profile.links.github}
+          target="_blank"
+          rel="noreferrer"
+          class="u-link mono chart-link"
+        >
+          @jaredgrxss
+        </a>
+      </div>
+
+      <div class="h-bars" role="img" aria-label="Yearly GitHub contributions: 2023 had 12, 2024 had 57, 2025 had 633, 2026 has 2,356 YTD">
+        {
+          profile.githubByYear.map((row) => {
+            const pct = Math.max(2.5, Math.round((row.total / maxYearTotal) * 100));
+            return (
+              <div class="hbar-row">
+                <span class="hbar-yr mono">{row.fullYear}</span>
+                <div class="hbar-track">
+                  <div
+                    class:list={['hbar-fill', { 'is-current': row.inProgress }]}
+                    style={`width: ${pct}%`}
+                  />
+                </div>
+                <span class:list={['hbar-val mono', { 'is-current': row.inProgress }]}>
+                  {row.total.toLocaleString()}
+                  {row.inProgress ? ' YTD' : ''}
+                </span>
+              </div>
+            );
+          })
+        }
+      </div>
+
+      <p class="chart-foot mono">
+        3.7× contribution growth in 2026 vs. 2025 across personal and private engineering repos.
+      </p>
+    </div>
+  </div>
+
+  {/* Expandable Production Impact Ledger */}
+  <div class="ledger-block">
+    <h3 class="display sub-h">Production impact by role</h3>
+    <p class="ledger-lede">
+      Select any role to inspect architecture decisions, operational impact, and infrastructure stack.
+    </p>
+
+    <div class="accordions" data-accordions>
+      {
+        profile.experienceLedger.map((exp) => (
+          <div class:list={['acc-item', { 'is-open': exp.defaultOpen }]} data-acc-item>
+            <button
+              type="button"
+              class="acc-trigger"
+              aria-expanded={exp.defaultOpen ? 'true' : 'false'}
+              data-acc-btn
+            >
+              <span class="mono acc-tag">{exp.tag}</span>
+              <span class="acc-mid">
+                <span class="acc-org">
+                  {exp.org} <span class="acc-role">/ {exp.role}</span>
+                </span>
+                <span class="acc-summary">{exp.headline}</span>
+              </span>
+              <span class="acc-right mono">
+                {exp.badge && <span class="acc-badge">{exp.badge}</span>}
+                <span class="acc-plus" aria-hidden="true">{exp.defaultOpen ? '−' : '+'}</span>
+              </span>
+            </button>
+
+            <div class="acc-body" data-acc-body hidden={!exp.defaultOpen}>
+              <div class="acc-inner">
+                {exp.items.map((item) => (
+                  <article class="impact-row">
+                    <h4 class="impact-title">{item.title}</h4>
+                    <p class="impact-detail">{item.detail}</p>
+                    <div class="impact-tags mono">
+                      {item.tags.map((t) => <span>{t}</span>)}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+
+  const accRoot = document.querySelector<HTMLElement>('[data-accordions]');
+  if (accRoot) {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const items = accRoot.querySelectorAll<HTMLElement>('[data-acc-item]');
+
+    for (const item of items) {
+      const btn = item.querySelector<HTMLButtonElement>('[data-acc-btn]');
+      const body = item.querySelector<HTMLElement>('[data-acc-body]');
+      const plus = item.querySelector<HTMLElement>('.acc-plus');
+      if (!btn || !body) continue;
+
+      btn.addEventListener('click', () => {
+        const willOpen = Boolean(body.hidden);
+        btn.setAttribute('aria-expanded', String(willOpen));
+        item.classList.toggle('is-open', willOpen);
+        if (plus) plus.textContent = willOpen ? '−' : '+';
+
+        if (willOpen) {
+          body.hidden = false;
+          if (!reduced) {
+            gsap.fromTo(
+              body,
+              { opacity: 0, y: -6 },
+              { opacity: 1, y: 0, duration: 0.25, ease: 'power2.out', clearProps: 'transform,opacity' }
+            );
+          }
+        } else {
+          body.hidden = true;
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin: 0;
+    border-top: 1.5px solid var(--rule-2);
+    border-left: 1px solid var(--rule);
+    background: var(--surface);
+  }
+
+  @media (min-width: 50rem) {
+    .kpi-strip {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .kpi-cell {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.55rem;
+    padding: 1.4rem 1.35rem;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1.5px solid var(--rule-2);
+  }
+
+  .kpi-cell dt {
+    font-size: 0.82rem;
+    color: var(--ink-2);
+    line-height: 1.4;
+  }
+
+  .kpi-val {
+    margin: 0;
+    font-size: clamp(2.3rem, 1.8rem + 2vw, 3.4rem);
+    line-height: 0.94;
+    color: var(--ink);
+  }
+
+  .kpi-src {
+    margin: 0.75rem 0 0;
+    font-size: 0.73rem;
+    color: var(--ink-3);
+  }
+
+  .eng-duo {
+    display: grid;
+    gap: 2.5rem;
+    margin-top: 3.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 58rem) {
+    .eng-duo {
+      grid-template-columns: 1.1fr 1fr;
+      gap: 3.5rem;
+    }
+  }
+
+  .sub-h {
+    font-size: var(--step-3);
+    margin: 0 0 1.25rem;
+  }
+
+  .roles-list {
+    margin: 0;
+    border-top: 1.5px solid var(--rule-2);
+  }
+
+  .role-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    padding-block: 0.95rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .role-row dt {
+    color: var(--ink);
+    font-weight: 500;
+    font-size: 0.96rem;
+  }
+
+  .role-row dd {
+    margin: 0;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+
+  /* Horizontal Proportional Telemetry Bar Chart */
+  .chart-card {
+    padding: 1.35rem 1.45rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .chart-title {
+    font-size: 1.35rem;
+  }
+
+  .chart-sub {
+    margin: 0.3rem 0 0;
+    font-size: 0.74rem;
+    color: var(--ink-2);
+    font-weight: 400;
+  }
+
+  .chart-link {
+    font-size: 0.76rem;
+  }
+
+  .h-bars {
+    display: grid;
+    gap: 0.85rem;
+  }
+
+  .hbar-row {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr) 5.8rem;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hbar-yr {
+    font-size: 0.78rem;
+    color: var(--ink-2);
+  }
+
+  .hbar-track {
+    height: 16px;
+    background: var(--term-bg);
+    border: 1px solid var(--rule-2);
+    overflow: hidden;
+  }
+
+  .hbar-fill {
+    height: 100%;
+    background: #585650;
+  }
+
+  .hbar-fill.is-current {
+    background: repeating-linear-gradient(
+      -45deg,
+      #f2efe9,
+      #f2efe9 4px,
+      #b5b2a8 4px,
+      #b5b2a8 8px
+    );
+  }
+
+  .hbar-val {
+    font-size: 0.76rem;
+    text-align: right;
+    color: var(--ink-2);
+  }
+
+  .hbar-val.is-current {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .chart-foot {
+    margin: 0;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+
+  /* Expandable Production Accordions */
+  .ledger-block {
+    margin-top: 4.25rem;
+  }
+
+  .ledger-lede {
+    margin: -0.6rem 0 1.65rem;
+    color: var(--ink-2);
+    max-width: 42rem;
+    font-size: 0.94rem;
+  }
+
+  .accordions {
+    border-top: 1px solid var(--rule-2);
+    background: var(--surface);
+    border-left: 1px solid var(--rule-2);
+    border-right: 1px solid var(--rule-2);
+  }
+
+  .acc-item {
+    border-bottom: 1.5px solid var(--rule-2);
+  }
+
+  .acc-trigger {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr) auto;
+    gap: 0.75rem 1.5rem;
+    align-items: baseline;
+    padding: 1.35rem 1.4rem;
+    background: transparent;
+    border: 0;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 130ms ease;
+  }
+
+  .acc-trigger:hover {
+    background: var(--surface-2);
+  }
+
+  .acc-item.is-open .acc-trigger {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .acc-tag {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-2);
+    white-space: nowrap;
+  }
+
+  .acc-mid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .acc-org {
+    font-family: var(--f-display);
+    color: var(--ink);
+    font-size: 1.15rem;
+    font-weight: 600;
+  }
+
+  .acc-role {
+    font-family: var(--f-sans);
+    color: var(--ink-2);
+    font-weight: 400;
+    font-size: 0.94rem;
+  }
+
+  .acc-summary {
+    color: var(--ink-2);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+
+  .acc-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.72rem;
+  }
+
+  .acc-badge {
+    background: var(--accent-soft);
+    color: var(--accent-electric);
+    border: 1px solid var(--accent-border);
+    padding: 0.14rem 0.45rem;
+    font-weight: 600;
+  }
+
+  .acc-plus {
+    font-size: 1.2rem;
+    color: var(--ink);
+    width: 1rem;
+    text-align: center;
+  }
+
+  .acc-body[hidden] {
+    display: none;
+  }
+
+  .acc-inner {
+    display: grid;
+    gap: 1.35rem;
+    padding: 1.5rem 1.4rem 1.85rem 9.9rem;
+  }
+
+  .impact-row {
+    padding-left: 1.1rem;
+    border-left: 1.5px solid var(--rule-strong);
+  }
+
+  .impact-title {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .impact-detail {
+    margin: 0.35rem 0 0;
+    color: var(--ink-2);
+    font-size: 0.91rem;
+    max-width: 60ch;
+  }
+
+  .impact-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.65rem;
+  }
+
+  .impact-tags span {
+    font-size: 0.7rem;
+    color: var(--ink-2);
+    padding: 0.14rem 0.48rem;
+    border: 1px solid var(--rule-2);
+    background: var(--term-bg);
+  }
+
+  @media (max-width: 50rem) {
+    .acc-trigger {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .acc-tag {
+      grid-column: 1 / -1;
+    }
+    .acc-inner {
+      padding-left: 1.4rem;
+    }
+  }
+</style>

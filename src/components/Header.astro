@@ -1,0 +1,152 @@
+---
+import { profile } from '../data/jared';
+
+const nav = [
+  { label: 'About', href: '/#about' },
+  { label: 'Engineering', href: '/#engineering' },
+  { label: 'Systems', href: '/#systems' },
+  { label: 'Writing', href: '/#writing' },
+];
+---
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a href="/" class="brand" aria-label={`${profile.name} home`}>
+      <span class="brand-mark mono" aria-hidden="true">JG</span>
+      <span class="brand-name">{profile.name}</span>
+      <span class="brand-sub mono">{profile.siteName}</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      {nav.map((item) => <a href={item.href} class="nav-link">{item.label}</a>)}
+      <button
+        type="button"
+        class="cmd-btn mono"
+        data-open-palette
+        aria-label="Open command palette"
+      >
+        <span>Jump</span>
+        <kbd>⌘K</kbd>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: var(--header-h);
+    background: rgba(20, 20, 19, 0.88);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    white-space: nowrap;
+  }
+
+  .brand-mark {
+    display: inline-grid;
+    place-items: center;
+    width: 1.85rem;
+    height: 1.85rem;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.74rem;
+    font-weight: 600;
+    border: 1px solid var(--rule-2);
+  }
+
+  .brand-name {
+    font-family: var(--f-display);
+    font-weight: 450;
+    font-variation-settings: 'opsz' 36, 'SOFT' 12, 'WONK' 1;
+    font-size: 1.12rem;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .brand-sub {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    padding: 0.1rem 0.42rem;
+    border: 1px solid var(--rule);
+    background: var(--surface);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 1.35rem;
+  }
+
+  .nav-link {
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: var(--ink-2);
+    transition: color 130ms ease;
+  }
+
+  .nav-link:hover {
+    color: var(--ink);
+  }
+
+  .cmd-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2rem;
+    padding-inline: 0.6rem;
+    background: var(--surface);
+    border: 1px solid var(--rule-2);
+    color: var(--ink-2);
+    cursor: pointer;
+    font-size: 0.74rem;
+    transition: border-color 130ms ease, color 130ms ease, background-color 130ms ease;
+  }
+
+  .cmd-btn:hover {
+    border-color: var(--rule-strong);
+    color: var(--ink);
+    background: var(--surface-2);
+  }
+
+  .cmd-btn kbd {
+    font-size: 0.7rem;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 48rem) {
+    .brand-sub {
+      display: none;
+    }
+    .cmd-btn span {
+      display: none;
+    }
+  }
+
+  @media (max-width: 38rem) {
+    .brand-name {
+      display: none;
+    }
+    .nav {
+      gap: 0.75rem;
+    }
+    .nav-link {
+      font-size: 0.82rem;
+    }
+  }
+</style>

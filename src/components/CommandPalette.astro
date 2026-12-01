@@ -1,0 +1,418 @@
+---
+import { getCollection } from 'astro:content';
+import { profile } from '../data/jared';
+import { substackEssays } from '../data/writing';
+
+const localNotes = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+interface PaletteItem {
+  label: string;
+  hint: string;
+  group: string;
+  action: string;
+  payload: string;
+}
+
+const items: PaletteItem[] = [
+  { label: 'Hero — Interactive Quantum / Euler Field', hint: '/', group: 'Section', action: 'href', payload: '/' },
+  { label: 'About & Engineering Timeline', hint: '#about', group: 'Section', action: 'href', payload: '/#about' },
+  { label: 'Engineering, KPIs & GitHub Chart', hint: '#engineering', group: 'Section', action: 'href', payload: '/#engineering' },
+  { label: 'Interactive Systems (Mockfish, Atom, Torrential, Orion)', hint: '#systems', group: 'Section', action: 'href', payload: '/#systems' },
+  { label: 'Writing — Substack Archive', hint: '#writing', group: 'Section', action: 'href', payload: '/#writing' },
+  { label: 'Self-Hosted MDX + KaTeX Lab Notes', hint: '/writing', group: 'Section', action: 'href', payload: '/writing' },
+
+  { label: 'Morph 3D quantum eigenstate ψ(n,l,m)', hint: 'WebGL2', group: 'Shader', action: 'field-morph', payload: '' },
+  { label: 'Switch shader to Harmonic orbital', hint: 'Mode 0', group: 'Shader', action: 'field-mode', payload: 'harmonic' },
+  { label: 'Switch shader to Euler Flow torus', hint: 'Mode 1', group: 'Shader', action: 'field-mode', payload: 'attractor' },
+  { label: 'Switch shader to Standing Wavefield', hint: 'Mode 2', group: 'Shader', action: 'field-mode', payload: 'wave' },
+
+  { label: 'Open GitHub (github.com/jaredgrxss)', hint: 'External', group: 'Links', action: 'external', payload: profile.links.github },
+  { label: 'Open LinkedIn (linkedin.com/in/jaredgrxss)', hint: 'External', group: 'Links', action: 'external', payload: profile.links.linkedin },
+  { label: 'Open Substack (jaredblogs.substack.com)', hint: 'External', group: 'Links', action: 'external', payload: profile.links.substack },
+  { label: `Copy email (${profile.email})`, hint: 'Clipboard', group: 'Links', action: 'copy', payload: profile.email },
+
+  { label: 'Mockfish — Go UCI Chess Engine', hint: 'GitHub', group: 'Repos', action: 'external', payload: 'https://github.com/jaredgrxss/mockfish' },
+  { label: 'Metrics — Personal Finance Longevity Platform', hint: 'GitHub', group: 'Repos', action: 'external', payload: 'https://github.com/jaredgrxss/metrics' },
+  { label: 'Orion — Ruby Dependency Analyzer', hint: 'GitHub', group: 'Repos', action: 'external', payload: 'https://github.com/jaredgrxss/orion' },
+  { label: 'Amplify — TypeScript Discord Bot', hint: 'GitHub', group: 'Repos', action: 'external', payload: 'https://github.com/jaredgrxss/amplify' },
+
+  ...substackEssays.map((e) => ({
+    label: e.title,
+    hint: e.date,
+    group: 'Essay',
+    action: 'external',
+    payload: e.url,
+  })),
+
+  ...localNotes.map((n) => ({
+    label: n.data.title,
+    hint: 'MDX',
+    group: 'Lab',
+    action: 'href',
+    payload: `/writing/${n.id}`,
+  })),
+];
+---
+
+<div class="palette-backdrop" data-palette hidden aria-hidden="true">
+  <div
+    class="palette-dialog plate-box"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Command palette"
+    data-palette-dialog
+  >
+    <div class="palette-input-row">
+      <span class="prompt-sig mono">&gt;</span>
+      <input
+        type="text"
+        class="palette-input mono"
+        placeholder="Jump to Mockfish, Atom, Metrics, essays, or shader modes..."
+        autocomplete="off"
+        spellcheck="false"
+        data-palette-input
+      />
+      <kbd class="mono esc-hint">esc</kbd>
+    </div>
+
+    <ul class="palette-list" role="listbox" data-palette-list>
+      {
+        items.map((item, idx) => (
+          <li
+            role="option"
+            aria-selected={idx === 0 ? 'true' : 'false'}
+            class:list={['palette-item', { 'is-active': idx === 0 }]}
+            data-palette-item
+            data-search={`${item.label} ${item.hint} ${item.group}`.toLowerCase()}
+            data-action={item.action}
+            data-payload={item.payload}
+          >
+            <span class="item-main">
+              <span class="item-group mono">{item.group}</span>
+              <span class="item-label">{item.label}</span>
+            </span>
+            <span class="item-hint mono">{item.hint}</span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="palette-empty mono" data-palette-empty hidden>
+      No matches. Try "mockfish", "atom", "metrics", "neovim", or "github".
+    </p>
+
+    <div class="palette-foot mono">
+      <span>↑↓ navigate</span>
+      <span>↵ select</span>
+      <span data-palette-status>jaredgrxss/workbench</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  import gsap from 'gsap';
+
+  const backdrop = document.querySelector<HTMLElement>('[data-palette]');
+  const dialog = document.querySelector<HTMLElement>('[data-palette-dialog]');
+  const input = document.querySelector<HTMLInputElement>('[data-palette-input]');
+  const emptyMsg = document.querySelector<HTMLElement>('[data-palette-empty]');
+  const statusEl = document.querySelector<HTMLElement>('[data-palette-status]');
+
+  if (backdrop && dialog && input) {
+    const allItems = Array.from(backdrop.querySelectorAll<HTMLElement>('[data-palette-item]'));
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let visibleItems = [...allItems];
+    let activeIdx = 0;
+    let lastFocus: HTMLElement | null = null;
+
+    const setActive = (idx: number) => {
+      if (visibleItems.length === 0) return;
+      activeIdx = (idx + visibleItems.length) % visibleItems.length;
+      for (const el of allItems) {
+        el.classList.remove('is-active');
+        el.setAttribute('aria-selected', 'false');
+      }
+      const target = visibleItems[activeIdx];
+      target.classList.add('is-active');
+      target.setAttribute('aria-selected', 'true');
+      target.scrollIntoView({ block: 'nearest' });
+    };
+
+    const filter = (query: string) => {
+      const q = query.trim().toLowerCase();
+      visibleItems = [];
+      for (const item of allItems) {
+        const hay = item.dataset.search || '';
+        const match = q === '' || q.split(/\s+/).every((part) => hay.includes(part));
+        item.hidden = !match;
+        if (match) visibleItems.push(item);
+      }
+      if (emptyMsg) emptyMsg.hidden = visibleItems.length > 0;
+      if (visibleItems.length > 0) setActive(0);
+    };
+
+    const openPalette = () => {
+      lastFocus = document.activeElement as HTMLElement | null;
+      backdrop.hidden = false;
+      backdrop.setAttribute('aria-hidden', 'false');
+      input.value = '';
+      if (statusEl) statusEl.textContent = 'jaredgrxss/workbench';
+      filter('');
+      input.focus();
+
+      if (!reduced) {
+        gsap.fromTo(backdrop, { opacity: 0 }, { opacity: 1, duration: 0.14 });
+        gsap.fromTo(
+          dialog,
+          { y: -10, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.18, ease: 'power3.out' }
+        );
+      }
+    };
+
+    const closePalette = () => {
+      backdrop.hidden = true;
+      backdrop.setAttribute('aria-hidden', 'true');
+      lastFocus?.focus();
+    };
+
+    const runItem = async (item: HTMLElement) => {
+      const action = item.dataset.action;
+      const payload = item.dataset.payload || '';
+
+      if (action === 'href') {
+        closePalette();
+        window.location.href = payload;
+        return;
+      }
+
+      if (action === 'external') {
+        closePalette();
+        window.open(payload, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      if (action === 'copy') {
+        try {
+          await navigator.clipboard.writeText(payload);
+          if (statusEl) statusEl.textContent = 'Copied to clipboard';
+          window.setTimeout(closePalette, 500);
+        } catch {
+          if (statusEl) statusEl.textContent = payload;
+        }
+        return;
+      }
+
+      if (action === 'field-mode' || action === 'field-morph') {
+        closePalette();
+        if (window.location.pathname !== '/') {
+          window.location.href = '/';
+          return;
+        }
+        window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+        if (action === 'field-mode') {
+          window.dispatchEvent(new CustomEvent('field:mode', { detail: payload }));
+        } else {
+          window.dispatchEvent(new CustomEvent('field:morph'));
+        }
+      }
+    };
+
+    for (const btn of document.querySelectorAll('[data-open-palette]')) {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        openPalette();
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const isCmdK = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k';
+      const target = e.target as HTMLElement | null;
+      const inField =
+        target &&
+        (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
+
+      if (isCmdK) {
+        e.preventDefault();
+        if (backdrop.hidden) openPalette();
+        else closePalette();
+        return;
+      }
+
+      if (e.key === '/' && !inField && backdrop.hidden) {
+        e.preventDefault();
+        openPalette();
+        return;
+      }
+
+      if (backdrop.hidden) return;
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closePalette();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActive(activeIdx + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActive(activeIdx - 1);
+      } else if (e.key === 'Enter' && visibleItems[activeIdx]) {
+        e.preventDefault();
+        void runItem(visibleItems[activeIdx]);
+      }
+    });
+
+    input.addEventListener('input', () => filter(input.value));
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closePalette();
+    });
+
+    for (const item of allItems) {
+      item.addEventListener('mouseenter', () => {
+        const idx = visibleItems.indexOf(item);
+        if (idx >= 0) setActive(idx);
+      });
+      item.addEventListener('click', () => {
+        void runItem(item);
+      });
+    }
+  }
+</script>
+
+<style>
+  .palette-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(4, 7, 12, 0.78);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: clamp(3rem, 11vh, 7.5rem) 1rem 1rem;
+  }
+
+  .palette-backdrop[hidden] {
+    display: none;
+  }
+
+  .palette-dialog {
+    width: 100%;
+    max-width: 40rem;
+    overflow: hidden;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+  }
+
+  .palette-input-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.9rem 1rem;
+    border-bottom: 1.5px solid var(--rule-2);
+    background: var(--term-bg);
+  }
+
+  .prompt-sig {
+    color: var(--accent-electric);
+    font-weight: 700;
+  }
+
+  .palette-input {
+    flex: 1;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--ink);
+    font-size: 0.9rem;
+  }
+
+  .palette-input::placeholder {
+    color: var(--ink-3);
+  }
+
+  .esc-hint {
+    font-size: 0.7rem;
+    color: var(--ink-3);
+    padding: 0.14rem 0.4rem;
+    border: 1px solid var(--rule-2);
+    background: var(--surface);
+  }
+
+  .palette-list {
+    list-style: none;
+    margin: 0;
+    padding: 0.35rem;
+    max-height: 23rem;
+    overflow-y: auto;
+    background: var(--surface);
+  }
+
+  .palette-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.58rem 0.7rem;
+    cursor: pointer;
+    border-left: 2.5px solid transparent;
+  }
+
+  .palette-item[hidden] {
+    display: none;
+  }
+
+  .palette-item.is-active {
+    background: var(--surface-2);
+    border-left-color: var(--accent-electric);
+  }
+
+  .item-main {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .item-group {
+    font-size: 0.7rem;
+    color: var(--accent);
+    font-weight: 600;
+    width: 4.5rem;
+    flex-shrink: 0;
+  }
+
+  .item-label {
+    font-size: 0.9rem;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .item-hint {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+    flex-shrink: 0;
+  }
+
+  .palette-empty {
+    margin: 0;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    font-size: var(--step--1);
+    color: var(--ink-3);
+    background: var(--surface);
+  }
+
+  .palette-foot {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.55rem 1rem;
+    border-top: 1px solid var(--rule-2);
+    background: var(--term-bg);
+    font-size: 0.7rem;
+    color: var(--ink-3);
+  }
+</style>

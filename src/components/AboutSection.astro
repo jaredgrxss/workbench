@@ -1,0 +1,462 @@
+---
+import { profile } from '../data/jared';
+
+const milestones = [
+  {
+    year: '2025—Now',
+    org: 'AppFolio',
+    role: 'Software Engineer',
+    detail: 'TokenEx PCI vaulting (~250K first-week tx), SolidQueue + SQS chargeback pipelines, Python + Airflow Snowflake ETL, FactoryBot CI speedup.',
+  },
+  {
+    year: '2026',
+    org: 'Atom & Open Workbench',
+    role: 'Personal Systems',
+    detail: 'Python 3.12 algorithmic equity trading platform on Alpaca/VPS, plus 2,356 GitHub contributions YTD (2,542 past 12 mo).',
+  },
+  {
+    year: '2024',
+    org: 'Mockfish',
+    role: 'Go UCI Chess Engine',
+    detail: '64-bit bitboards, alpha-beta/negamax, Zobrist hashing, and LMR — cutting depth-10 search space by 92% (13M to 1M nodes).',
+  },
+  {
+    year: '2023—2025',
+    org: 'Realtor.com',
+    role: 'Software Engineer',
+    detail: 'AWS Step Functions serverless billing, sub-150ms p95 listing microservice at millions of daily reqs, -30% cloud cost, Argo CD.',
+  },
+  {
+    year: '2023',
+    org: 'University of Mississippi',
+    role: 'B.S. Computer Science',
+    detail: 'Graduated in Oxford, MS — followed by CKA, AWS Solutions Architect, and AWS Developer certifications.',
+  },
+];
+---
+
+<section id="about" class="section wrap" aria-labelledby="about-h">
+  <header class="sec-head">
+    <div class="sec-top">
+      <h2 id="about-h" class="sec-title">About</h2>
+      <span class="sec-kicker">{profile.location} · {profile.coords}</span>
+    </div>
+  </header>
+
+  <div class="about-grid">
+    <figure class="plate-col">
+      <div class="plate-box plate-frame">
+        <canvas
+          class="plate-canvas"
+          width="160"
+          height="196"
+          data-dither-plate
+          aria-label="Bayer-dithered ink and Klein blue 3D trefoil knot engraving"
+        ></canvas>
+      </div>
+      <figcaption class="plate-cap mono">
+        <span>Fig 01 · Trefoil surface</span>
+        <span>hover to rotate</span>
+      </figcaption>
+    </figure>
+
+    <div class="about-body">
+      <div class="bio-copy">
+        {profile.bio.map((p) => <p>{p}</p>)}
+      </div>
+
+      {/* Original Architectural Career Timeline (no traceback cloning) */}
+      <div class="timeline-card plate-box">
+        <div class="tl-head mono">
+          <span>Engineering timeline</span>
+          <span class="tl-badge">Austin, TX</span>
+        </div>
+        <ol class="tl-list">
+          {
+            milestones.map((m, idx) => (
+              <li class="tl-row">
+                <div class="tl-yr mono">
+                  <span class:list={['tl-dot', { 'is-now': idx === 0 }]} aria-hidden="true" />
+                  <span>{m.year}</span>
+                </div>
+                <div class="tl-content">
+                  <div class="tl-title">
+                    <strong>{m.org}</strong>
+                    <span class="tl-role">{m.role}</span>
+                  </div>
+                  <p class="tl-detail">{m.detail}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+
+      <dl class="facts">
+        {
+          profile.quickFacts.map((fact) => (
+            <div>
+              <dt class="mono">{fact.label}</dt>
+              <dd>{fact.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+
+      <div class="off-clock">
+        {
+          profile.offTheClock.map((row) => (
+            <div class="off-row">
+              <span class="off-key mono">{row.key}</span>
+              <span class="off-val">{row.value}</span>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Renders a crisp Risograph ink + International Klein Blue 4x4 Bayer-dithered 3D trefoil knot
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-dither-plate]');
+  if (canvas) {
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const img = ctx.createImageData(W, H);
+      const data = img.data;
+
+      const BAYER = [
+        [0, 8, 2, 10],
+        [12, 4, 14, 6],
+        [3, 11, 1, 9],
+        [15, 7, 13, 5],
+      ];
+
+      const renderPlate = (phase: number) => {
+        const cBg = [20, 20, 19];
+        const cDeep = [46, 46, 42];
+        const cMid = [122, 120, 113];
+        const cFrost = [242, 239, 233];
+        const cCyan = [204, 109, 77];
+
+        const pts: { x: number; y: number; z: number }[] = [];
+        const N = 150;
+        const cp = Math.cos(phase);
+        const sp = Math.sin(phase);
+        for (let i = 0; i < N; i++) {
+          const t = (i / N) * Math.PI * 2;
+          const x0 = Math.sin(t) + 2 * Math.sin(2 * t);
+          const y0 = Math.cos(t) - 2 * Math.cos(2 * t);
+          const z0 = -Math.sin(3 * t) * 1.45;
+          const rx = x0 * cp - z0 * sp;
+          const rz = x0 * sp + z0 * cp;
+          pts.push({
+            x: W * 0.5 + rx * 20.5,
+            y: H * 0.48 + y0 * 20.5,
+            z: rz,
+          });
+        }
+
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const dx = (x - W * 0.5) / (W * 0.46);
+            const dy = (y - H * 0.48) / (W * 0.46);
+            const rad = Math.hypot(dx, dy);
+
+            let ink = 0;
+            let klein = 0;
+
+            // Fine compass drafting circle & registration marks
+            if (Math.abs(rad - 0.96) < 0.018) ink = Math.max(ink, 0.55);
+            if (Math.abs(dx) < 0.012 && Math.abs(dy) < 1.05 && y % 4 === 0) ink = Math.max(ink, 0.32);
+            if (Math.abs(dy) < 0.012 && Math.abs(dx) < 1.05 && x % 4 === 0) ink = Math.max(ink, 0.32);
+
+            let bestZ = -99;
+            let bestDist = 99;
+            for (let i = 0; i < N; i++) {
+              const p = pts[i];
+              const d = Math.hypot(x - p.x, y - p.y);
+              if (d < 12 && (d < bestDist || (d < 9.5 && p.z > bestZ))) {
+                bestDist = d;
+                bestZ = p.z;
+              }
+            }
+
+            if (bestDist < 10.5) {
+              const tube = Math.sqrt(Math.max(0, 1 - (bestDist / 10.5) ** 2));
+              const depthShade = (bestZ + 3.2) / 6.4;
+              const shade = tube * (0.4 + 0.72 * depthShade);
+              ink = Math.max(ink, shade);
+              if (bestZ > 0.95 && tube > 0.55) {
+                klein = Math.min(1, (bestZ - 0.7) * 0.72 * tube);
+              }
+            }
+
+            // Corner blueprint ticks
+            if ((x === 10 || x === W - 11) && y >= 10 && y <= 18) ink = 0.85;
+            if ((y === 10 || y === H - 11) && x >= 10 && x <= 18) ink = 0.85;
+
+            const thresh = (BAYER[y & 3][x & 3] + 0.5) / 16;
+            const scaled = Math.min(1, Math.max(0, ink)) * 3;
+            const band = Math.floor(scaled) + (scaled - Math.floor(scaled) > thresh ? 1 : 0);
+
+            let rgb = cBg;
+            if (band >= 3) rgb = cFrost;
+            else if (band >= 2) rgb = cMid;
+            else if (band >= 1) rgb = cDeep;
+
+            if (klein > 0.45 && klein * 0.85 > thresh) {
+              rgb = cCyan;
+            }
+
+            const idx = (y * W + x) * 4;
+            data[idx] = rgb[0];
+            data[idx + 1] = rgb[1];
+            data[idx + 2] = rgb[2];
+            data[idx + 3] = 255;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      };
+
+      let phase = 0.45;
+      renderPlate(phase);
+
+      let raf = 0;
+      let hovering = false;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const spin = () => {
+        if (!hovering) return;
+        phase += 0.025;
+        renderPlate(phase);
+        raf = requestAnimationFrame(spin);
+      };
+
+      if (!reduced) {
+        canvas.addEventListener('pointerenter', () => {
+          hovering = true;
+          raf = requestAnimationFrame(spin);
+        });
+        canvas.addEventListener('pointerleave', () => {
+          hovering = false;
+          cancelAnimationFrame(raf);
+        });
+      }
+    }
+  }
+</script>
+
+<style>
+  .about-grid {
+    display: grid;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  @media (min-width: 60rem) {
+    .about-grid {
+      grid-template-columns: minmax(15rem, 4.2fr) 8fr;
+      gap: 3.5rem;
+    }
+    .plate-col {
+      position: sticky;
+      top: 5.5rem;
+    }
+  }
+
+  .plate-col {
+    margin: 0;
+    max-width: 22rem;
+  }
+
+  .plate-frame {
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  .plate-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: grab;
+  }
+
+  .plate-cap {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.7rem;
+    font-size: var(--step--2);
+    color: var(--ink-3);
+  }
+
+  .about-body {
+    display: grid;
+    gap: 2rem;
+    min-width: 0;
+  }
+
+  .bio-copy {
+    display: grid;
+    gap: 1.1rem;
+    max-width: 44rem;
+    color: var(--ink-2);
+    font-size: 1.03rem;
+    line-height: 1.72;
+  }
+
+  .bio-copy p {
+    margin: 0;
+  }
+
+  /* Engineering Timeline Spec Card */
+  .timeline-card {
+    overflow: hidden;
+  }
+
+  .tl-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    background: var(--surface-2);
+    border-bottom: 1.5px solid var(--rule-2);
+    font-size: 0.76rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .tl-badge {
+    color: var(--ink-3);
+  }
+
+  .tl-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tl-row {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 0.5rem 1.25rem;
+    padding: 1.05rem 1.25rem;
+    border-bottom: 1px solid var(--rule);
+    align-items: baseline;
+  }
+
+  .tl-row:last-child {
+    border-bottom: 0;
+  }
+
+  .tl-yr {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .tl-dot {
+    width: 7px;
+    height: 7px;
+    border: 1.5px solid var(--rule-strong);
+    background: var(--bg);
+    flex-shrink: 0;
+  }
+
+  .tl-dot.is-now {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .tl-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+    font-size: 0.96rem;
+  }
+
+  .tl-title strong {
+    color: var(--ink);
+    font-family: var(--f-display);
+    font-weight: 600;
+  }
+
+  .tl-role {
+    color: var(--ink-3);
+    font-size: 0.84rem;
+    font-weight: 400;
+  }
+
+  .tl-detail {
+    margin: 0.3rem 0 0;
+    color: var(--ink-2);
+    font-size: 0.89rem;
+    line-height: 1.56;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+    margin: 0;
+    border-top: 1.5px solid var(--rule-2);
+  }
+
+  .facts > div {
+    padding: 1rem 1rem 1rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .facts dt {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+
+  .facts dd {
+    margin: 0.3rem 0 0;
+    font-size: 0.92rem;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .off-clock {
+    display: grid;
+    border-top: 1px solid var(--rule);
+  }
+
+  .off-row {
+    display: grid;
+    grid-template-columns: minmax(9rem, 12.5rem) minmax(0, 1fr);
+    gap: 0.35rem 1.25rem;
+    padding-block: 0.85rem;
+    border-bottom: 1px solid var(--rule);
+    font-size: 0.92rem;
+  }
+
+  .off-key {
+    color: var(--ink-3);
+    font-size: 0.74rem;
+    font-weight: 500;
+    align-self: baseline;
+  }
+
+  .off-val {
+    color: var(--ink-2);
+  }
+
+  @media (max-width: 38rem) {
+    .tl-row,
+    .off-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,555 @@
+---
+// Interactive 64-bit Bitboard & Alpha-Beta Search Lab for Mockfish (Go UCI Chess Engine).
+---
+
+<article class="sys-card plate-box" data-mockfish>
+  <div class="sys-grid">
+    <div class="sys-info">
+      <div class="sys-top mono">
+        <span class="sys-badge">Go · UCI Engine · Public</span>
+        <span class="sys-stat">-92% depth-10 nodes</span>
+      </div>
+
+      <h3 class="display sys-name">Mockfish</h3>
+      <p class="sys-role mono">64-bit bitboards · alpha-beta / negamax · Zobrist hashing · LMR</p>
+
+      <p class="sys-desc">
+        A UCI-compatible chess engine built from scratch in Go. Explores bitboard move generation, iterative deepening, transposition tables, heuristic move ordering, and late-move reductions verified against Perft test suites.
+      </p>
+
+      <div class="prune-box">
+        <div class="prune-head mono">
+          <span>Depth-10 search space</span>
+          <button type="button" class="mini-toggle" data-prune-toggle>
+            Mode: <strong data-prune-mode>Mockfish α-β + LMR</strong>
+          </button>
+        </div>
+        <div class="prune-track">
+          <div class="prune-fill" data-prune-bar style="width: 8%"></div>
+        </div>
+        <div class="prune-meta mono">
+          <span data-prune-nodes>~1,040,000 nodes evaluated</span>
+          <span class="klein-hi" data-prune-delta>-92.1% vs baseline</span>
+        </div>
+      </div>
+
+      <div class="cmd-strip mono">
+        <span class="cmd-sig">$</span>
+        <code>go build -o mockfish . &amp;&amp; ./mockfish &lt;&lt;&lt; "go depth 10"</code>
+      </div>
+
+      <div class="sys-links mono">
+        <a href="https://github.com/jaredgrxss/mockfish" target="_blank" rel="noreferrer" class="u-link">
+          Source on GitHub ↗
+        </a>
+        <a
+          href="https://jaredblogs.substack.com/p/writing-a-chess-engine-in-go"
+          target="_blank"
+          rel="noreferrer"
+          class="u-link"
+        >
+          Read essay ↗
+        </a>
+      </div>
+    </div>
+
+    {/* Live Interactive 64-Bit Bitboard Inspector */}
+    <div class="board-lab">
+      <div class="lab-controls">
+        <div class="piece-tabs" role="group" aria-label="Chess piece attack table">
+          <button type="button" class="p-btn is-on" data-piece="knight">Knight</button>
+          <button type="button" class="p-btn" data-piece="rook">Rook</button>
+          <button type="button" class="p-btn" data-piece="bishop">Bishop</button>
+          <button type="button" class="p-btn" data-piece="queen">Queen</button>
+          <button type="button" class="p-btn" data-piece="king">King</button>
+        </div>
+        <span class="lab-hint mono">click any square</span>
+      </div>
+
+      <div class="chess-board" data-board role="grid" aria-label="Interactive 64-bit chess bitboard">
+        {
+          Array.from({ length: 64 }).map((_, idx) => {
+            const rank = 7 - Math.floor(idx / 8);
+            const file = idx % 8;
+            const sq = rank * 8 + file;
+            const dark = (rank + file) % 2 === 0;
+            const coord = `${String.fromCharCode(97 + file)}${rank + 1}`;
+            return (
+              <button
+                type="button"
+                class:list={['sq-cell', { 'sq-dark': dark }]}
+                data-sq={sq}
+                aria-label={`Square ${coord}`}
+              >
+                {file === 0 && <span class="coord-rank mono">{rank + 1}</span>}
+                {rank === 0 && <span class="coord-file mono">{String.fromCharCode(97 + file)}</span>}
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <div class="bit-readout mono">
+        <div>
+          <span class="bit-k">uint64 mask</span>
+          <span class="bit-v" data-bb-hex>0x0000284400442800</span>
+        </div>
+        <div>
+          <span class="bit-k">square</span>
+          <span class="bit-v" data-bb-sq>d4 (bit 27)</span>
+        </div>
+        <div>
+          <span class="bit-k">popcnt</span>
+          <span class="bit-v klein-hi" data-bb-cnt>8 attacks</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<script>
+  type Piece = 'knight' | 'rook' | 'bishop' | 'queen' | 'king';
+
+  const root = document.querySelector<HTMLElement>('[data-mockfish]');
+  if (root) {
+    const cells = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sq]'));
+    const pieceBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-piece]'));
+    const hexEl = root.querySelector<HTMLElement>('[data-bb-hex]');
+    const sqEl = root.querySelector<HTMLElement>('[data-bb-sq]');
+    const cntEl = root.querySelector<HTMLElement>('[data-bb-cnt]');
+
+    const pruneBtn = root.querySelector<HTMLButtonElement>('[data-prune-toggle]');
+    const pruneModeEl = root.querySelector<HTMLElement>('[data-prune-mode]');
+    const pruneBar = root.querySelector<HTMLElement>('[data-prune-bar]');
+    const pruneNodes = root.querySelector<HTMLElement>('[data-prune-nodes]');
+    const pruneDelta = root.querySelector<HTMLElement>('[data-prune-delta]');
+
+    const GLYPHS: Record<Piece, string> = {
+      knight: '♞',
+      rook: '♜',
+      bishop: '♝',
+      queen: '♛',
+      king: '♚',
+    };
+
+    let activePiece: Piece = 'knight';
+    let activeSq = 27;
+    let optimized = true;
+
+    const bitAt = (r: number, f: number) => 1n << BigInt(r * 8 + f);
+
+    function computeAttackMask(piece: Piece, sq: number): bigint {
+      const r0 = Math.floor(sq / 8);
+      const f0 = sq % 8;
+      let mask = 0n;
+
+      const addRay = (dr: number, df: number) => {
+        let r = r0 + dr;
+        let f = f0 + df;
+        while (r >= 0 && r < 8 && f >= 0 && f < 8) {
+          mask |= bitAt(r, f);
+          r += dr;
+          f += df;
+        }
+      };
+
+      if (piece === 'knight') {
+        const jumps = [
+          [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+          [1, -2], [1, 2], [2, -1], [2, 1],
+        ];
+        for (const [dr, df] of jumps) {
+          const r = r0 + dr;
+          const f = f0 + df;
+          if (r >= 0 && r < 8 && f >= 0 && f < 8) mask |= bitAt(r, f);
+        }
+      } else if (piece === 'king') {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let df = -1; df <= 1; df++) {
+            if (dr === 0 && df === 0) continue;
+            const r = r0 + dr;
+            const f = f0 + df;
+            if (r >= 0 && r < 8 && f >= 0 && f < 8) mask |= bitAt(r, f);
+          }
+        }
+      } else if (piece === 'rook') {
+        addRay(1, 0); addRay(-1, 0); addRay(0, 1); addRay(0, -1);
+      } else if (piece === 'bishop') {
+        addRay(1, 1); addRay(1, -1); addRay(-1, 1); addRay(-1, -1);
+      } else if (piece === 'queen') {
+        addRay(1, 0); addRay(-1, 0); addRay(0, 1); addRay(0, -1);
+        addRay(1, 1); addRay(1, -1); addRay(-1, 1); addRay(-1, -1);
+      }
+      return mask;
+    }
+
+    function popcount(x: bigint): number {
+      let n = 0;
+      let v = x;
+      while (v > 0n) {
+        v &= v - 1n;
+        n += 1;
+      }
+      return n;
+    }
+
+    function renderBoard() {
+      const mask = computeAttackMask(activePiece, activeSq);
+      for (const cell of cells) {
+        const sq = Number(cell.dataset.sq);
+        const isOrigin = sq === activeSq;
+        const isAttack = ((mask >> BigInt(sq)) & 1n) === 1n;
+        cell.classList.toggle('is-origin', isOrigin);
+        cell.classList.toggle('is-attack', isAttack);
+
+        let glyph = cell.querySelector<HTMLElement>('.p-glyph');
+        if (isOrigin) {
+          if (!glyph) {
+            glyph = document.createElement('span');
+            glyph.className = 'p-glyph';
+            cell.appendChild(glyph);
+          }
+          glyph.textContent = GLYPHS[activePiece];
+        } else if (glyph) {
+          glyph.remove();
+        }
+      }
+
+      const hex = '0x' + mask.toString(16).padStart(16, '0');
+      const file = String.fromCharCode(97 + (activeSq % 8));
+      const rank = Math.floor(activeSq / 8) + 1;
+      const cnt = popcount(mask);
+
+      if (hexEl) hexEl.textContent = hex;
+      if (sqEl) sqEl.textContent = `${file}${rank} (bit ${activeSq})`;
+      if (cntEl) cntEl.textContent = `${cnt} attacks`;
+    }
+
+    for (const cell of cells) {
+      cell.addEventListener('click', () => {
+        activeSq = Number(cell.dataset.sq);
+        renderBoard();
+      });
+    }
+
+    for (const btn of pieceBtns) {
+      btn.addEventListener('click', () => {
+        const p = btn.dataset.piece as Piece | undefined;
+        if (!p) return;
+        activePiece = p;
+        for (const b of pieceBtns) b.classList.toggle('is-on', b === btn);
+        renderBoard();
+      });
+    }
+
+    pruneBtn?.addEventListener('click', () => {
+      optimized = !optimized;
+      if (pruneModeEl) pruneModeEl.textContent = optimized ? 'Mockfish α-β + LMR' : 'Raw Minimax';
+      if (pruneBar) pruneBar.style.width = optimized ? '8%' : '100%';
+      if (pruneNodes) {
+        pruneNodes.textContent = optimized
+          ? '~1,040,000 nodes evaluated'
+          : '~13,100,000 nodes evaluated';
+      }
+      if (pruneDelta) {
+        pruneDelta.textContent = optimized ? '-92.1% vs baseline' : '1.0× unpruned tree';
+      }
+    });
+
+    renderBoard();
+  }
+</script>
+
+<style>
+  .sys-card {
+    padding: clamp(1.4rem, 3vw, 2.25rem);
+  }
+
+  .sys-grid {
+    display: grid;
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 58rem) {
+    .sys-grid {
+      grid-template-columns: minmax(0, 7fr) minmax(19rem, 5.2fr);
+      gap: 3rem;
+    }
+  }
+
+  .sys-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+
+  .sys-stat {
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  .sys-name {
+    margin-top: 0.65rem;
+    font-size: clamp(2.1rem, 1.7rem + 1.5vw, 3rem);
+  }
+
+  .sys-role {
+    margin: 0.45rem 0 0;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+
+  .sys-desc {
+    margin: 1rem 0 0;
+    color: var(--ink-2);
+    font-size: 0.96rem;
+    line-height: 1.68;
+    max-width: 54ch;
+  }
+
+  .prune-box {
+    margin-top: 1.4rem;
+    padding: 0.95rem 1.05rem;
+    background: var(--term-bg);
+    border: 1.5px solid var(--rule-2);
+  }
+
+  .prune-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.74rem;
+    color: var(--ink-2);
+  }
+
+  .mini-toggle {
+    background: var(--surface-2);
+    border: 1px solid var(--rule-strong);
+    color: var(--ink-2);
+    padding: 0.22rem 0.55rem;
+    font-size: 0.72rem;
+    cursor: pointer;
+  }
+
+  .mini-toggle:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .mini-toggle strong {
+    color: var(--ink);
+  }
+
+  .prune-track {
+    height: 10px;
+    background: var(--surface);
+    border: 1px solid var(--rule-2);
+    margin-top: 0.7rem;
+    overflow: hidden;
+  }
+
+  .prune-fill {
+    height: 100%;
+    background: var(--ink);
+    transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .prune-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.55rem;
+    font-size: 0.74rem;
+    color: var(--ink-2);
+  }
+
+  .klein-hi {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .cmd-strip {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+    padding: 0.8rem 1rem;
+    background: var(--term-bg);
+    border: 1.5px solid var(--rule-2);
+    font-size: 0.78rem;
+    color: var(--term-ink);
+    overflow-x: auto;
+  }
+
+  .cmd-sig {
+    color: var(--accent-electric);
+    user-select: none;
+  }
+
+  .sys-links {
+    display: flex;
+    gap: 1.4rem;
+    margin-top: 1.25rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+  }
+
+  /* Bitboard Chess Lab (Midnight Prussian + Glacier Cyan) */
+  .board-lab {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .lab-controls {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .piece-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: 1.5px solid var(--rule-2);
+    background: var(--term-bg);
+  }
+
+  .p-btn {
+    border: 0;
+    border-right: 1px solid var(--rule-2);
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--f-mono);
+    font-size: 0.72rem;
+    padding: 0.32rem 0.58rem;
+    cursor: pointer;
+  }
+
+  .p-btn:last-child {
+    border-right: 0;
+  }
+
+  .p-btn:hover {
+    color: var(--accent-electric);
+  }
+
+  .p-btn.is-on {
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  .lab-hint {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+
+  .chess-board {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    aspect-ratio: 1;
+    width: 100%;
+    max-width: 22rem;
+    border: 1.5px solid var(--rule-strong);
+    background: var(--term-bg);
+  }
+
+  .sq-cell {
+    position: relative;
+    border: 0;
+    padding: 0;
+    background: #1f1f1c;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: background-color 100ms ease;
+  }
+
+  .sq-cell.sq-dark {
+    background: #141413;
+  }
+
+  .sq-cell:hover {
+    box-shadow: inset 0 0 0 1px var(--ink-2);
+    z-index: 2;
+  }
+
+  .sq-cell.is-attack {
+    background: rgba(242, 239, 233, 0.09);
+    box-shadow: inset 0 0 0 1px rgba(204, 109, 77, 0.52);
+  }
+
+  .sq-cell.is-attack::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+  }
+
+  .sq-cell.is-origin {
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  .sq-cell :global(.p-glyph) {
+    font-size: clamp(1rem, 1.8vw, 1.35rem);
+    line-height: 1;
+    color: var(--bg);
+    font-family: Georgia, serif;
+  }
+
+  .coord-rank,
+  .coord-file {
+    position: absolute;
+    font-size: 0.56rem;
+    color: var(--ink-3);
+    pointer-events: none;
+  }
+
+  .coord-rank {
+    top: 2px;
+    left: 3px;
+  }
+
+  .coord-file {
+    bottom: 1px;
+    right: 3px;
+  }
+
+  .sq-cell.is-origin .coord-rank,
+  .sq-cell.is-origin .coord-file {
+    color: #3f4e68;
+  }
+
+  .bit-readout {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.72rem 0.85rem;
+    background: var(--term-bg);
+    border: 1.5px solid var(--rule-2);
+    font-size: 0.74rem;
+    max-width: 22rem;
+  }
+
+  .bit-readout > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+
+  .bit-k {
+    color: var(--ink-3);
+  }
+
+  .bit-v {
+    color: var(--ink);
+  }
+</style>

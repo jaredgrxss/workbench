@@ -1,0 +1,375 @@
+---
+// Interactive twin showcase row: Torrential (BitTorrent piece swarm) & Orion (Ruby dependency CLI).
+---
+
+<div class="twin-grid">
+  {/* Torrential — BitTorrent Peer Wire Protocol Client */}
+  <article class="mini-card plate-box" data-torrential>
+    <div class="sys-top mono">
+      <span>TypeScript · Node.js · Wire protocol</span>
+      <span class="ok-hi">UDP + bencode</span>
+    </div>
+
+    <h3 class="display mini-name">Torrential</h3>
+    <p class="mini-desc">
+      BitTorrent peer wire protocol client built from scratch in TypeScript — custom bencode parser, UDP tracker announce handshakes, and concurrent multi-peer piece downloading.
+    </p>
+
+    <div class="swarm-box">
+      <div class="swarm-top mono">
+        <span data-swarm-status>UDP announce · 12 peers · downloading</span>
+        <div class="swarm-btns">
+          <button type="button" data-swarm-drop>Drop peer</button>
+          <button type="button" data-swarm-restart>Restart</button>
+        </div>
+      </div>
+
+      <div class="piece-grid" data-piece-grid aria-label="64-piece BitTorrent swarm bitfield">
+        {Array.from({ length: 64 }).map((_, i) => <span class="pc" data-pc={i} />)}
+      </div>
+
+      <div class="swarm-foot mono">
+        <span><i class="dot dot-ok"></i> verified</span>
+        <span><i class="dot dot-flight"></i> in-flight</span>
+        <span data-swarm-pct>0 / 64 pieces</span>
+      </div>
+    </div>
+  </article>
+
+  {/* Orion — Ruby Dependency Analyzer */}
+  <article class="mini-card plate-box" data-orion>
+    <div class="sys-top mono">
+      <span>Ruby · Gems · Public</span>
+      <span class="ok-hi">Security &amp; graph</span>
+    </div>
+
+    <h3 class="display mini-name">Orion</h3>
+    <p class="mini-desc">
+      Advanced Ruby dependency analyzer for inspecting tangled <code>Gemfile.lock</code> trees — scans CVEs via rubysec advisories, flags abandoned gems, and graphs transitive bloat.
+    </p>
+
+    <div class="orion-term">
+      <div class="orion-tabs mono" role="group" aria-label="Orion CLI commands">
+        <button type="button" class="o-tab is-on" data-o-cmd="audit">$ orion audit</button>
+        <button type="button" class="o-tab" data-o-cmd="graph">$ orion graph</button>
+        <button type="button" class="o-tab" data-o-cmd="health">$ orion health</button>
+      </div>
+
+      <pre class="orion-out mono" data-o-out><code>scanning Gemfile.lock (118 gems)...
+[OK]  rubysec advisory db synced
+[!!]  nokogiri 1.15.4  CVE-2024-xxxx  -> upgrade 1.16.5
+[OK]  rails 8.0.1      0 advisories
+summary: 1 actionable advisory · 42ms</code></pre>
+    </div>
+
+    <div class="mini-links mono">
+      <a href="https://github.com/jaredgrxss/orion" target="_blank" rel="noreferrer" class="u-link">
+        Source on GitHub ↗
+      </a>
+    </div>
+  </article>
+</div>
+
+<script>
+  const tRoot = document.querySelector<HTMLElement>('[data-torrential]');
+  if (tRoot) {
+    const cells = Array.from(tRoot.querySelectorAll<HTMLElement>('[data-pc]'));
+    const statusEl = tRoot.querySelector<HTMLElement>('[data-swarm-status]');
+    const pctEl = tRoot.querySelector<HTMLElement>('[data-swarm-pct]');
+    const restartBtn = tRoot.querySelector<HTMLButtonElement>('[data-swarm-restart]');
+    const dropBtn = tRoot.querySelector<HTMLButtonElement>('[data-swarm-drop]');
+
+    const state = new Uint8Array(64);
+    let peers = 12;
+    let visible = false;
+
+    const renderSwarm = () => {
+      let done = 0;
+      for (let i = 0; i < 64; i++) {
+        const s = state[i];
+        cells[i].classList.toggle('is-flight', s === 1);
+        cells[i].classList.toggle('is-done', s === 2);
+        if (s === 2) done += 1;
+      }
+      if (pctEl) pctEl.textContent = `${done} / 64 pieces`;
+      if (statusEl) {
+        if (done === 64) {
+          statusEl.textContent = `SHA-1 verified · seeding (${peers} peers)`;
+        } else {
+          statusEl.textContent = `UDP swarm · ${peers} peers · piece #${Math.min(63, done)}`;
+        }
+      }
+    };
+
+    const resetSwarm = () => {
+      state.fill(0);
+      peers = 12;
+      renderSwarm();
+    };
+
+    const stepSwarm = () => {
+      if (!visible) return;
+      for (let i = 0; i < 64; i++) {
+        if (state[i] === 1 && Math.random() < 0.55) {
+          state[i] = 2;
+        }
+      }
+      const pending: number[] = [];
+      let inFlight = 0;
+      for (let i = 0; i < 64; i++) {
+        if (state[i] === 0) pending.push(i);
+        else if (state[i] === 1) inFlight += 1;
+      }
+      const slots = Math.max(0, Math.min(peers > 4 ? 5 : 2, pending.length) - inFlight);
+      for (let k = 0; k < slots; k++) {
+        const pick = pending.splice(Math.floor(Math.random() * pending.length), 1)[0];
+        if (pick !== undefined) state[pick] = 1;
+      }
+      renderSwarm();
+    };
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries[0]?.isIntersecting ?? false;
+      },
+      { threshold: 0.1 }
+    );
+    io.observe(tRoot);
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      for (let i = 0; i < 48; i++) state[i] = 2;
+      for (let i = 48; i < 54; i++) state[i] = 1;
+      renderSwarm();
+    } else {
+      window.setInterval(stepSwarm, 260);
+    }
+
+    restartBtn?.addEventListener('click', resetSwarm);
+    dropBtn?.addEventListener('click', () => {
+      peers = Math.max(2, peers - 3);
+      for (let i = 0; i < 64; i++) {
+        if (state[i] === 1 && Math.random() < 0.6) state[i] = 0;
+      }
+      if (statusEl) statusEl.textContent = `peer choked · re-routing (${peers} peers)`;
+      renderSwarm();
+    });
+  }
+
+  const oRoot = document.querySelector<HTMLElement>('[data-orion]');
+  if (oRoot) {
+    const out = oRoot.querySelector<HTMLElement>('[data-o-out] code');
+    const tabs = Array.from(oRoot.querySelectorAll<HTMLButtonElement>('[data-o-cmd]'));
+    const OUTPUTS: Record<string, string> = {
+      audit: `scanning Gemfile.lock (118 gems)...
+[OK]  rubysec advisory db synced
+[!!]  nokogiri 1.15.4  CVE-2024-xxxx  -> upgrade 1.16.5
+[OK]  rails 8.0.1      0 advisories
+summary: 1 actionable advisory · 42ms`,
+      graph: `rails (8.0.1)
+├─ actionpack (8.0.1) -> rack (3.1.8)
+├─ activerecord (8.0.1) -> pg (1.5.9)
+└─ solid_queue (1.1.0) -> fugito (1.11.1)
+depth: 4 · transitive ratio: 3.4x · 0 cycles`,
+      health: `checking rubygems release velocity...
+[WARN] old_fixture_gem  last release 3.8y ago -> FactoryBot
+[OK]   solid_queue      active (released 14d ago)
+[OK]   sidekiq          active (released 9d ago)
+health score: 94/100 · 1 replacement suggested`,
+    };
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => {
+        const key = tab.dataset.oCmd || 'audit';
+        for (const t of tabs) t.classList.toggle('is-on', t === tab);
+        if (out && OUTPUTS[key]) out.textContent = OUTPUTS[key];
+      });
+    }
+  }
+</script>
+
+<style>
+  .twin-grid {
+    display: grid;
+    gap: 1.75rem;
+  }
+
+  @media (min-width: 56rem) {
+    .twin-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .mini-card {
+    padding: clamp(1.3rem, 2.5vw, 1.85rem);
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+  }
+
+  .sys-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+
+  .ok-hi {
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+
+  .mini-name {
+    font-size: clamp(1.75rem, 1.45rem + 1.1vw, 2.3rem);
+  }
+
+  .mini-desc {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.94rem;
+    line-height: 1.65;
+  }
+
+  .mini-desc code {
+    font-family: var(--f-mono);
+    font-size: 0.85em;
+    color: var(--ink);
+    background: var(--term-bg);
+    padding: 0.08em 0.35em;
+    border: 1px solid var(--rule-2);
+  }
+
+  /* Swarm Terminal */
+  .swarm-box {
+    margin-top: auto;
+    padding: 0.95rem;
+    background: var(--term-bg);
+    border: 1.5px solid var(--rule-2);
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    color: var(--term-ink);
+  }
+
+  .swarm-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.72rem;
+    color: var(--term-muted);
+  }
+
+  .swarm-btns {
+    display: inline-flex;
+    gap: 0.4rem;
+  }
+
+  .swarm-btns button {
+    background: var(--surface-2);
+    border: 1px solid var(--rule-strong);
+    color: var(--term-ink);
+    font-size: 0.68rem;
+    padding: 0.22rem 0.52rem;
+    cursor: pointer;
+  }
+
+  .swarm-btns button:hover {
+    border-color: var(--accent);
+  }
+
+  .piece-grid {
+    display: grid;
+    grid-template-columns: repeat(16, 1fr);
+    gap: 3px;
+  }
+
+  .pc {
+    aspect-ratio: 1;
+    background: #17181a;
+    border: 1px solid #26282c;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  .pc.is-flight {
+    background: var(--accent);
+    border-color: var(--accent-electric);
+  }
+
+  .pc.is-done {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+
+  .swarm-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.7rem;
+    color: var(--term-muted);
+  }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+
+  .dot-ok {
+    background: var(--ink);
+  }
+
+  .dot-flight {
+    background: var(--accent);
+  }
+
+  /* Orion Terminal */
+  .orion-term {
+    margin-top: auto;
+    border: 1px solid var(--rule-2);
+    background: var(--term-bg);
+    color: var(--term-ink);
+  }
+
+  .orion-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--term-border);
+  }
+
+  .o-tab {
+    background: transparent;
+    border: 0;
+    border-right: 1px solid var(--term-border);
+    color: var(--term-muted);
+    font-size: 0.72rem;
+    padding: 0.44rem 0.72rem;
+    cursor: pointer;
+  }
+
+  .o-tab.is-on {
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  .orion-out {
+    margin: 0;
+    padding: 0.95rem;
+    font-size: 0.74rem;
+    line-height: 1.62;
+    color: #dad8d0;
+    overflow-x: auto;
+    min-height: 7.9rem;
+  }
+
+  .mini-links {
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+</style>

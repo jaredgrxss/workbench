@@ -1,0 +1,170 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/jared';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('writing', ({ data }) => !data.draft))
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+  return posts.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      prevPost: posts[idx + 1] ?? null,
+      nextPost: posts[idx - 1] ?? null,
+    },
+  }));
+}
+
+const { post, prevPost, nextPost } = Astro.props;
+const { Content } = await render(post);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+<BaseLayout title={`${post.data.title} — ${profile.name}`} description={post.data.description}>
+  <article class="article-wrap">
+    <div class="wrap article-shell">
+      <a href="/writing" class="back-link u-link mono">← All lab notes</a>
+
+      <header class="article-head">
+        <div class="article-meta mono">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+          <span class="meta-topic">{post.data.topic}</span>
+          <span>{post.data.readingTime}</span>
+        </div>
+
+        <h1 class="display article-title">{post.data.title}</h1>
+        <p class="article-desc">{post.data.description}</p>
+      </header>
+
+      <div class="prose article-body">
+        <Content />
+      </div>
+
+      <nav class="article-nav" aria-label="Adjacent notes">
+        <div>
+          {
+            prevPost && (
+              <a href={`/writing/${prevPost.id}`} class="adj-link">
+                <span class="adj-label mono">Earlier note</span>
+                <span class="adj-title">{prevPost.data.title}</span>
+              </a>
+            )
+          }
+        </div>
+        <div class="adj-right">
+          {
+            nextPost && (
+              <a href={`/writing/${nextPost.id}`} class="adj-link">
+                <span class="adj-label mono">Newer note</span>
+                <span class="adj-title">{nextPost.data.title}</span>
+              </a>
+            )
+          }
+        </div>
+      </nav>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .article-wrap {
+    padding-block: clamp(3rem, 6vw, 4.5rem) clamp(4.5rem, 8vw, 7rem);
+  }
+
+  .article-shell {
+    max-width: 54rem;
+  }
+
+  .back-link {
+    display: inline-block;
+    font-size: 0.78rem;
+    margin-bottom: 2rem;
+  }
+
+  .article-head {
+    padding-bottom: 2rem;
+    border-bottom: 1.5px solid var(--rule-2);
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem 1.4rem;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+
+  .meta-topic {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .article-title {
+    margin-top: 1rem;
+    font-size: clamp(2.1rem, 1.6rem + 2vw, 3.2rem);
+    line-height: 1.02;
+  }
+
+  .article-desc {
+    margin: 1.15rem 0 0;
+    font-size: 1.06rem;
+    line-height: 1.66;
+    color: var(--ink-2);
+    max-width: 60ch;
+  }
+
+  .article-body {
+    margin-top: 2.5rem;
+  }
+
+  .article-nav {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 1.5rem;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1.5px solid var(--rule-2);
+  }
+
+  .adj-right {
+    text-align: right;
+  }
+
+  .adj-link {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  .adj-label {
+    font-size: 0.72rem;
+    color: var(--ink-3);
+  }
+
+  .adj-title {
+    font-family: var(--f-display);
+    font-size: 1.06rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: color 130ms ease;
+  }
+
+  .adj-link:hover .adj-title {
+    color: var(--accent-electric);
+  }
+
+  @media (max-width: 36rem) {
+    .adj-right {
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,159 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/jared';
+import { substackEssays } from '../../data/writing';
+
+const posts = (await getCollection('writing', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    timeZone: 'UTC',
+  });
+---
+
+<BaseLayout
+  title={`Lab Notes & Writing — ${profile.name}`}
+  description="Interactive MDX + KaTeX technical notes and Substack essay archive by Jared Gross."
+>
+  <section class="section wrap">
+    <header class="sec-head">
+      <div class="sec-top">
+        <h1 class="sec-title">Lab notes</h1>
+        <span class="sec-kicker">Self-hosted MDX + KaTeX &amp; Substack archive</span>
+      </div>
+      <p class="sec-lede">
+        Interactive MDX essays with KaTeX math and embedded live demos — alongside my main writing on <a href={profile.links.substack} target="_blank" rel="noreferrer" class="u-link">jaredblogs.substack.com</a>.
+      </p>
+    </header>
+
+    <ol class="notes-list">
+      {
+        posts.map((post) => (
+          <li class="note-row">
+            <a href={`/writing/${post.id}`} class="note-link">
+              <div class="note-date mono">
+                <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                <span class="note-topic">{post.data.topic}</span>
+              </div>
+              <div class="note-body">
+                <h2>{post.data.title}</h2>
+                <p>{post.data.description}</p>
+              </div>
+              <span class="note-time mono">{post.data.readingTime}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="sub-block">
+      <h2 class="display sub-title">Published on Substack ({substackEssays.length})</h2>
+      <ol class="notes-list">
+        {
+          substackEssays.map((essay) => (
+            <li class="note-row">
+              <a href={essay.url} target="_blank" rel="noreferrer" class="note-link">
+                <div class="note-date mono">
+                  <span>{essay.date}</span>
+                  <span class="note-topic">{essay.topic}</span>
+                </div>
+                <div class="note-body">
+                  <h3>{essay.title} ↗</h3>
+                  <p>{essay.summary}</p>
+                </div>
+                <span class="note-time mono">Substack</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .notes-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1.5px solid var(--rule-2);
+  }
+
+  .note-row {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .note-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.45rem 2rem;
+    padding-block: 1.35rem;
+    align-items: baseline;
+  }
+
+  @media (min-width: 50rem) {
+    .note-link {
+      grid-template-columns: 10rem minmax(0, 1fr) 6rem;
+    }
+  }
+
+  .note-link:hover h2,
+  .note-link:hover h3 {
+    color: var(--accent-electric);
+  }
+
+  .note-date {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+
+  .note-topic {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .note-body h2,
+  .note-body h3 {
+    margin: 0;
+    font-family: var(--f-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--ink);
+    transition: color 130ms ease;
+  }
+
+  .note-body p {
+    margin: 0.35rem 0 0;
+    font-size: 0.92rem;
+    color: var(--ink-2);
+    max-width: 58ch;
+  }
+
+  .note-time {
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+
+  @media (min-width: 50rem) {
+    .note-time {
+      text-align: right;
+    }
+  }
+
+  .sub-block {
+    margin-top: 4rem;
+  }
+
+  .sub-title {
+    font-size: var(--step-3);
+    margin: 0 0 1.25rem;
+  }
+</style>

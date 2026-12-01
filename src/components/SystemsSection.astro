@@ -1,0 +1,119 @@
+---
+import { profile } from '../data/jared';
+import MockfishWidget from './MockfishWidget.astro';
+import AtomWidget from './AtomWidget.astro';
+import TorrentialOrionRow from './TorrentialOrionRow.astro';
+---
+
+<section id="systems" class="section wrap" aria-labelledby="sys-h">
+  <header class="sec-head">
+    <div class="sec-top">
+      <h2 id="sys-h" class="sec-title">Systems &amp; tools</h2>
+      <span class="sec-kicker">Interactive engineering workbench</span>
+    </div>
+    <p class="sec-lede">
+      Things I build from first principles to understand the mechanics underneath — chess engines, Python trading platforms, wire protocols, and developer tools. Every widget below is live.
+    </p>
+  </header>
+
+  <div class="systems-stack">
+    <MockfishWidget />
+    <AtomWidget />
+    <TorrentialOrionRow />
+  </div>
+
+  <div class="other-block">
+    <h3 class="display other-h">Other builds</h3>
+    <div class="other-grid">
+      {
+        profile.otherBuilds.map((item) => (
+          <article class="other-card">
+            <div class="other-top mono">
+              <span>{item.lang}</span>
+              <span class:list={['vis-tag', { 'is-pub': item.visibility === 'Public' }]}>
+                {item.visibility}
+              </span>
+            </div>
+            <h4 class="display other-name">{item.name}</h4>
+            <p class="other-desc">{item.summary}</p>
+            {item.url && (
+              <a href={item.url} target="_blank" rel="noreferrer" class="u-link other-link mono">
+                GitHub ↗
+              </a>
+            )}
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .systems-stack {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .other-block {
+    margin-top: 3.75rem;
+  }
+
+  .other-h {
+    font-size: var(--step-3);
+    margin: 0 0 1.4rem;
+  }
+
+  .other-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+    border-top: 1px solid var(--rule-2);
+    border-left: 1px solid var(--rule-2);
+  }
+
+  .other-card {
+    padding: 1.4rem 1.35rem;
+    border-right: 1px solid var(--rule-2);
+    border-bottom: 1px solid var(--rule-2);
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  .other-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.69rem;
+    color: var(--ink-3);
+  }
+
+  .vis-tag {
+    color: var(--ink-3);
+    font-weight: 500;
+  }
+
+  .vis-tag.is-pub {
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  .other-name {
+    font-size: 1.45rem;
+  }
+
+  .other-desc {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .other-link {
+    margin-top: auto;
+    padding-top: 0.45rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    align-self: flex-start;
+  }
+</style>

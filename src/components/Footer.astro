@@ -1,0 +1,82 @@
+---
+import { profile } from '../data/jared';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-id">
+      <p class="display footer-name">{profile.name}</p>
+      <p class="footer-meta mono">
+        {profile.location} · {profile.coords}
+      </p>
+    </div>
+
+    <div class="footer-links">
+      <a href={profile.links.github} target="_blank" rel="noreferrer" class="u-link">GitHub</a>
+      <a href={profile.links.linkedin} target="_blank" rel="noreferrer" class="u-link">LinkedIn</a>
+      <a href={profile.links.substack} target="_blank" rel="noreferrer" class="u-link">Substack</a>
+      <a href={profile.links.email} class="u-link">Email</a>
+      <a href="/writing" class="u-link">Lab notes</a>
+      <button type="button" class="footer-cmd u-link" data-open-palette>Command palette</button>
+    </div>
+
+    <p class="footer-colophon mono">
+      {profile.siteName} · Static Astro + WebGL2 · © {year}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    border-top: 2px solid var(--rule-2);
+    padding-block: 3rem 3.5rem;
+    background: var(--term-bg);
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.75rem 2.5rem;
+  }
+
+  .footer-id p {
+    margin: 0;
+  }
+
+  .footer-name {
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .footer-meta {
+    margin-top: 0.45rem !important;
+    font-size: var(--step--2);
+    color: var(--ink-3);
+  }
+
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+
+  .footer-cmd {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .footer-colophon {
+    margin: 0;
+    font-size: var(--step--2);
+    color: var(--ink-3);
+  }
+</style>

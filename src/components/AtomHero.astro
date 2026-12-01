@@ -1,0 +1,360 @@
+---
+import { profile } from '../data/jared';
+---
+
+<section id="hero" class="hero" data-atom-hero aria-labelledby="hero-name">
+  <canvas class="gl-layer gl-pixel" data-atom-gl aria-hidden="true"></canvas>
+  <canvas class="gl-layer" data-atom-over aria-hidden="true"></canvas>
+  <div class="hero-scrim" aria-hidden="true"></div>
+
+  <div class="wrap hero-inner">
+    <div class="hero-main">
+      <p class="hero-meta mono" data-hero-anim>
+        {profile.location} — Backend &amp; Infrastructure · AppFolio
+      </p>
+
+      <h1 id="hero-name" class="display hero-name" data-hero-anim>
+        {profile.name}
+      </h1>
+
+      <p class="hero-lead" data-hero-anim>
+        Software engineer focused on distributed backends, payments infrastructure, Python systems, and applied math. Builder of <strong>Mockfish</strong>, <strong>Atom</strong>, and <strong>Orion</strong> — CKA &amp; AWS certified.
+      </p>
+
+      <div class="hero-actions" data-hero-anim>
+        <a href="#systems" class="btn btn-primary">Inspect interactive systems</a>
+        <a href={profile.links.substack} target="_blank" rel="noreferrer" class="btn btn-secondary">
+          Read Substack
+        </a>
+        <a href={profile.links.github} target="_blank" rel="noreferrer" class="btn btn-secondary">
+          GitHub
+        </a>
+      </div>
+    </div>
+
+    <div class="field-hud" data-hero-anim>
+      <div class="hud-bar">
+        <div class="field-modes" role="group" aria-label="Shader field mode">
+          <button type="button" class="f-btn is-on" data-f-mode="harmonic" aria-pressed="true">
+            Harmonic
+          </button>
+          <button type="button" class="f-btn" data-f-mode="attractor" aria-pressed="false">
+            Euler Flow
+          </button>
+          <button type="button" class="f-btn" data-f-mode="wave" aria-pressed="false">
+            Wavefield
+          </button>
+        </div>
+
+        <button type="button" class="shift-btn mono" data-shift-state title="Morph 3D quantum orbital">
+          Shift ψ
+        </button>
+
+        <button type="button" class="shift-btn mono" data-clear-orbits hidden>
+          Clear
+        </button>
+      </div>
+
+      <div class="readout mono" aria-live="polite">
+        <p class="readout-top">
+          <span class="clay-tag" data-r-formula>ψ(3,2,0) · 3dz² orbital</span>
+          <span data-r-rays>134,400 rays/frame</span>
+          <span data-r-fps>60 fps</span>
+        </p>
+        <p class="readout-probe" data-r-probe>
+          Hover to preview trajectory · Click anywhere to launch particles into orbit
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import gsap from 'gsap';
+  import { initAtomShader, type FieldMode } from '../scripts/atom-shader';
+
+  const hero = document.querySelector<HTMLElement>('[data-atom-hero]');
+  if (hero) {
+    const formulaEl = hero.querySelector<HTMLElement>('[data-r-formula]');
+    const raysEl = hero.querySelector<HTMLElement>('[data-r-rays]');
+    const fpsEl = hero.querySelector<HTMLElement>('[data-r-fps]');
+    const probeEl = hero.querySelector<HTMLElement>('[data-r-probe]');
+    const modeBtns = Array.from(hero.querySelectorAll<HTMLButtonElement>('[data-f-mode]'));
+    const shiftBtn = hero.querySelector<HTMLButtonElement>('[data-shift-state]');
+    const clearBtn = hero.querySelector<HTMLButtonElement>('[data-clear-orbits]');
+
+    const syncModes = (active: FieldMode) => {
+      for (const b of modeBtns) {
+        const on = b.dataset.fMode === active;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+    };
+
+    initAtomShader(hero, (r) => {
+      if (formulaEl) formulaEl.textContent = r.formula;
+      if (raysEl) raysEl.textContent = `${r.rayCount.toLocaleString()} rays/frame`;
+      if (fpsEl) fpsEl.textContent = `${r.fps} fps`;
+      if (probeEl) probeEl.textContent = r.probeText;
+      if (clearBtn) clearBtn.hidden = r.orbitCount === 0;
+      syncModes(r.mode);
+    });
+
+    for (const btn of modeBtns) {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const mode = btn.dataset.fMode as FieldMode | undefined;
+        if (mode) {
+          window.dispatchEvent(new CustomEvent('field:mode', { detail: mode }));
+        }
+      });
+    }
+
+    shiftBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.dispatchEvent(new CustomEvent('field:morph'));
+    });
+
+    clearBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      window.dispatchEvent(new CustomEvent('field:clear'));
+    });
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced) {
+      gsap.from(hero.querySelectorAll('[data-hero-anim]'), {
+        y: 18,
+        opacity: 0,
+        duration: 0.72,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+      });
+    }
+  }
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: calc(100svh - var(--header-h));
+    max-height: 58rem;
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    background: var(--bg);
+    border-bottom: 1px solid var(--rule-2);
+    cursor: crosshair;
+  }
+
+  .gl-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: none;
+  }
+
+  .gl-pixel {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  .hero-scrim {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      95deg,
+      rgba(20, 20, 19, 0.92) 0%,
+      rgba(20, 20, 19, 0.72) 38%,
+      rgba(20, 20, 19, 0.06) 65%,
+      rgba(20, 20, 19, 0.0) 100%
+    );
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-block: clamp(3rem, 8vh, 6rem) clamp(1.4rem, 3.5vh, 2.2rem);
+    pointer-events: none;
+  }
+
+  .hero-main {
+    margin-block: auto;
+    max-width: 35rem;
+    pointer-events: auto;
+  }
+
+  .hero-meta {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--ink-2);
+    letter-spacing: 0.015em;
+  }
+
+  .hero-name {
+    margin-top: 0.8rem;
+    font-size: var(--step-hero);
+    line-height: 0.92;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    text-shadow: 0 6px 28px rgba(14, 14, 13, 0.75);
+  }
+
+  .hero-lead {
+    margin: 1.35rem 0 0;
+    font-size: clamp(1.02rem, 0.96rem + 0.3vw, 1.15rem);
+    line-height: 1.66;
+    color: var(--ink-2);
+    max-width: 31rem;
+  }
+
+  .hero-lead strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem;
+    margin-top: 1.9rem;
+  }
+
+  .field-hud {
+    align-self: flex-end;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.55rem;
+    margin-top: 2rem;
+    pointer-events: auto;
+  }
+
+  .hud-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 0.45rem;
+  }
+
+  .field-modes {
+    display: inline-flex;
+    background: rgba(27, 27, 25, 0.92);
+    border: 1px solid var(--rule-2);
+  }
+
+  .f-btn {
+    border: 0;
+    border-right: 1px solid var(--rule-2);
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--f-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    padding: 0.42rem 0.8rem;
+    cursor: pointer;
+    transition: background-color 130ms ease, color 130ms ease;
+  }
+
+  .f-btn:last-child {
+    border-right: 0;
+  }
+
+  .f-btn:hover {
+    color: var(--ink);
+  }
+
+  .f-btn.is-on {
+    background: var(--ink);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  .shift-btn {
+    background: rgba(27, 27, 25, 0.92);
+    border: 1px solid var(--rule-2);
+    color: var(--ink-2);
+    font-size: 0.74rem;
+    padding: 0.42rem 0.72rem;
+    cursor: pointer;
+    transition: border-color 130ms ease, color 130ms ease;
+  }
+
+  .shift-btn:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .shift-btn[hidden] {
+    display: none;
+  }
+
+  .readout {
+    text-align: right;
+    font-size: 0.72rem;
+    line-height: 1.48;
+    color: var(--ink-3);
+    background: rgba(20, 20, 19, 0.88);
+    border: 1px solid var(--rule-2);
+    padding: 0.5rem 0.8rem;
+  }
+
+  .readout p {
+    margin: 0;
+  }
+
+  .readout-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.3rem 0.95rem;
+    color: var(--ink-2);
+  }
+
+  .clay-tag {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .readout-probe {
+    margin-top: 0.2rem !important;
+    color: var(--ink-3);
+  }
+
+  @media (max-width: 52rem) {
+    .hero {
+      min-height: auto;
+      max-height: none;
+    }
+
+    .hero-scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(20, 20, 19, 0.22) 0%,
+        rgba(20, 20, 19, 0.82) 46%,
+        rgba(20, 20, 19, 0.96) 100%
+      );
+    }
+
+    .hero-inner {
+      padding-top: 12rem;
+    }
+
+    .field-hud {
+      align-self: stretch;
+      align-items: flex-start;
+    }
+
+    .readout,
+    .readout-top {
+      text-align: left;
+      justify-content: flex-start;
+    }
+  }
+</style>

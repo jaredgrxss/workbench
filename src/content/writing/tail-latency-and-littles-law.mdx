@@ -1,0 +1,79 @@
+---
+title: "Tail latency, Little's Law, and why averages lie"
+description: "Why running a backend worker pool at 90% CPU quietly destroys your p99 latency, illustrated with M/M/1 queueing math and an interactive utilization curve."
+date: 2026-10-18
+topic: "Systems & Math"
+readingTime: "6 min"
+featured: true
+---
+
+import QueueDemo from '../../components/QueueDemo.astro';
+
+When teams monitor a backend service using average latency or average CPU utilization, everything looks calm right up until the pager fires. A worker pool cruising at 80% utilization sounds like good hardware efficiency. In reality, queueing theory tells us you are already sitting on the knee of a vertical cliff.
+
+## Little's Law and the hidden queue
+
+In any stable queueing system, the average number of requests currently inside the system ($L$) equals the arrival rate ($\lambda$) multiplied by the average time a request spends in the system ($W$):
+
+$$
+L = \lambda W
+$$
+
+That identity holds regardless of arrival distribution or service discipline. To see what happens to latency as utilization $\rho = \lambda / \mu$ climbs toward 1, consider the simplest stochastic baseline — an $M/M/1$ queue with Poisson arrivals at rate $\lambda$ and exponential service times with rate $\mu$:
+
+$$
+\mathbb{E}[W] = \frac{1}{\mu - \lambda} = \frac{1}{\mu(1 - \rho)}
+$$
+
+Because expected service time alone is $1/\mu$, the ratio of total response time to actual work done is simply $\frac{1}{1 - \rho}$. Doubling utilization from 45% to 90% does not double latency — it multiplies total latency by more than five.
+
+<QueueDemo />
+
+## Variance makes the cliff steeper
+
+Real backend services are rarely memoryless $M/M/1$ queues. Garbage collection pauses, lock contention, cold caches, and uneven database plans introduce heavy variance in both arrivals and service times. Kingman's approximation captures how variance amplifies queueing delay in a general $G/G/1$ queue:
+
+$$
+\mathbb{E}[W_q] \approx \left(\frac{\rho}{1 - \rho}\right) \left(\frac{c_a^2 + c_s^2}{2}\right) \frac{1}{\mu}
+$$
+
+Here $c_a^2$ and $c_s^2$ are the squared coefficients of variation for inter-arrival times and service times. Even at moderate utilization, a high $c_s^2$ (for example, occasional unindexed SQL queries mixed into fast point lookups) pushes tail quantiles upward fast.
+
+## Measuring quantiles without stalling the service
+
+A classic mistake in Python instrumentation is storing every latency sample in an unbounded list or taking a global lock around percentile math. Instead, bucket observations into fixed logarithmic bins so memory stays constant and p99 queries remain cheap:
+
+```python
+import math
+from dataclasses import dataclass, field
+
+
+@dataclass
+class LogHistogram:
+    base: float = 1.05
+    buckets: dict[int, int] = field(default_factory=dict)
+    total: int = 0
+
+    def record(self, value_ms: float) -> None:
+        clamped = max(value_ms, 0.05)
+        idx = int(math.log(clamped, self.base))
+        self.buckets[idx] = self.buckets.get(idx, 0) + 1
+        self.total += 1
+
+    def quantile(self, q: float) -> float:
+        if self.total == 0:
+            return 0.0
+        target = math.ceil(self.total * q)
+        seen = 0
+        for idx in sorted(self.buckets):
+            seen += self.buckets[idx]
+            if seen >= target:
+                return round(self.base ** idx, 2)
+        return 0.0
+```
+
+## Practical takeaways for backend infra
+
+- **Cap concurrency explicitly.** Bounded queues with fast load shedding fail cleanly; unbounded queues turn a brief slowdown into a minute-long backlog.
+- **Target headroom, not 95% utilization.** For latency-sensitive APIs and execution loops, keeping steady-state utilization below 60–65% buys exponential protection against bursts.
+- **Isolate high-variance work.** Move slow, unpredictable jobs onto separate worker pools so their $c_s^2$ cannot poison your fast path.

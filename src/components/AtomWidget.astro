@@ -1,0 +1,500 @@
+---
+// Interactive Ornstein-Uhlenbeck Mean-Reversion Strategy Simulator for Atom (Python trading platform).
+---
+
+<article class="sys-card plate-box" data-atom-sim>
+  <div class="sys-grid">
+    <div class="sys-info">
+      <div class="sys-top mono">
+        <span class="sys-badge">Python 3.12 · Alpaca · Private</span>
+        <span class="sys-stat">Paper-first · VPS runner</span>
+      </div>
+
+      <h3 class="display sys-name">Atom</h3>
+      <p class="sys-role mono">uv · alpaca-py · pydantic-settings · rule + ML strategies</p>
+
+      <p class="sys-desc">
+        An algorithmic equity trading platform written in Python for building, backtesting, and running systematic strategies on a Linux VPS. Cleanly isolates broker execution and historical bar caching from strategy protocols (rule-based and ML models) with paper trading enabled by default.
+      </p>
+
+      <div class="tree-box mono">
+        <span class="tree-h">src/atom/</span>
+        <span>├─ cli.py &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# uv run atom ...</span>
+        <span>├─ broker/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# Alpaca SDK boundary</span>
+        <span>├─ data/ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;# bar caching (1m / 1h / 1d)</span>
+        <span>└─ strategies/ &nbsp;# shared Protocol (rules/ + ml/)</span>
+      </div>
+
+      <div class="cmd-strip mono">
+        <span class="cmd-sig">$</span>
+        <code>uv run atom backtest --strategy reversion --z-entry <span data-cli-z>1.8</span> --paper</code>
+      </div>
+    </div>
+
+    {/* Tufte-inspired Light Drafting Paper Mean-Reversion Backtest Canvas */}
+    <div class="sim-lab">
+      <div class="sim-head">
+        <div class="sim-ctrl mono">
+          <label for="z-slider">z-entry</label>
+          <input id="z-slider" type="range" min="1.1" max="2.6" step="0.1" value="1.8" data-z-slider />
+          <span class="klein-hi" data-z-val>1.8σ</span>
+        </div>
+
+        <button type="button" class="reseed-btn mono" data-reseed>
+          Re-seed path
+        </button>
+      </div>
+
+      <canvas
+        class="sim-canvas"
+        width="520"
+        height="240"
+        data-sim-canvas
+        aria-label="Interactive mean-reversion strategy simulation chart"
+      ></canvas>
+
+      <dl class="sim-metrics mono">
+        <div>
+          <dt>sim return</dt>
+          <dd data-sim-ret>+14.2%</dd>
+        </div>
+        <div>
+          <dt>trades</dt>
+          <dd data-sim-trades>18</dd>
+        </div>
+        <div>
+          <dt>win rate</dt>
+          <dd data-sim-win>66.7%</dd>
+        </div>
+        <div>
+          <dt>sharpe</dt>
+          <dd data-sim-sharpe>1.64</dd>
+        </div>
+      </dl>
+
+      <p class="sim-note mono">
+        Synthetic Ornstein-Uhlenbeck process: dX = θ(μ − X)dt + σdW · Illustrative simulator only
+      </p>
+    </div>
+  </div>
+</article>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-atom-sim]');
+  if (root) {
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-sim-canvas]');
+    const slider = root.querySelector<HTMLInputElement>('[data-z-slider]');
+    const zValEl = root.querySelector<HTMLElement>('[data-z-val]');
+    const cliZEl = root.querySelector<HTMLElement>('[data-cli-z]');
+    const reseedBtn = root.querySelector<HTMLButtonElement>('[data-reseed]');
+    const retEl = root.querySelector<HTMLElement>('[data-sim-ret]');
+    const tradesEl = root.querySelector<HTMLElement>('[data-sim-trades]');
+    const winEl = root.querySelector<HTMLElement>('[data-sim-win]');
+    const sharpeEl = root.querySelector<HTMLElement>('[data-sim-sharpe]');
+
+    if (canvas && slider) {
+      const ctx = canvas.getContext('2d')!;
+      let seed = 4207;
+
+      const makeRng = (s: number) => {
+        let a = s >>> 0;
+        return () => {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      };
+
+      const N = 160;
+      const WIN = 20;
+      let prices: number[] = [];
+
+      function generateSeries() {
+        const rand = makeRng(seed);
+        const randn = () => {
+          const u1 = Math.max(1e-6, rand());
+          const u2 = rand();
+          return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+        };
+
+        prices = [100];
+        const theta = 0.14;
+        const sigma = 1.65;
+        let mu = 100;
+        for (let i = 1; i < N; i++) {
+          mu += 0.03 + randn() * 0.14;
+          const prev = prices[i - 1];
+          const next = prev + theta * (mu - prev) + sigma * randn();
+          prices.push(Math.max(70, next));
+        }
+      }
+
+      function runAndDraw() {
+        const zEntry = Number(slider!.value);
+        if (zValEl) zValEl.textContent = `${zEntry.toFixed(1)}σ`;
+        if (cliZEl) cliZEl.textContent = zEntry.toFixed(1);
+
+        const means: number[] = [];
+        const stds: number[] = [];
+        for (let i = 0; i < N; i++) {
+          const start = Math.max(0, i - WIN + 1);
+          const slice = prices.slice(start, i + 1);
+          const mean = slice.reduce((a, b) => a + b, 0) / slice.length;
+          const variance =
+            slice.reduce((a, b) => a + (b - mean) ** 2, 0) / Math.max(1, slice.length);
+          means.push(mean);
+          stds.push(Math.max(0.45, Math.sqrt(variance)));
+        }
+
+        let pos = 0;
+        let entryPx = 0;
+        let equity = 1.0;
+        const signals: { i: number; side: 'buy' | 'sell' | 'exit'; px: number }[] = [];
+        const tradeRets: number[] = [];
+        const barRets: number[] = [];
+
+        for (let i = WIN; i < N; i++) {
+          const px = prices[i];
+          const prevPx = prices[i - 1];
+          const z = (px - means[i]) / stds[i];
+          const stepRet = pos * ((px - prevPx) / prevPx);
+          equity *= 1 + stepRet;
+          barRets.push(stepRet);
+
+          if (pos === 0) {
+            if (z <= -zEntry) {
+              pos = 1;
+              entryPx = px;
+              signals.push({ i, side: 'buy', px });
+            } else if (z >= zEntry) {
+              pos = -1;
+              entryPx = px;
+              signals.push({ i, side: 'sell', px });
+            }
+          } else if (pos === 1 && z >= 0) {
+            tradeRets.push((px - entryPx) / entryPx);
+            pos = 0;
+            signals.push({ i, side: 'exit', px });
+          } else if (pos === -1 && z <= 0) {
+            tradeRets.push((entryPx - px) / entryPx);
+            pos = 0;
+            signals.push({ i, side: 'exit', px });
+          }
+        }
+
+        const totalRet = (equity - 1) * 100;
+        const wins = tradeRets.filter((r) => r > 0).length;
+        const winRate = tradeRets.length ? (wins / tradeRets.length) * 100 : 0;
+        const avgR = barRets.reduce((a, b) => a + b, 0) / Math.max(1, barRets.length);
+        const stdR = Math.sqrt(
+          barRets.reduce((a, b) => a + (b - avgR) ** 2, 0) / Math.max(1, barRets.length)
+        );
+        const sharpe = stdR > 1e-6 ? (avgR / stdR) * Math.sqrt(252) : 0;
+
+        if (retEl) {
+          retEl.textContent = `${totalRet >= 0 ? '+' : ''}${totalRet.toFixed(1)}%`;
+          retEl.style.color = totalRet >= 0 ? 'var(--ok)' : 'var(--alert)';
+        }
+        if (tradesEl) tradesEl.textContent = String(tradeRets.length);
+        if (winEl) winEl.textContent = `${winRate.toFixed(0)}%`;
+        if (sharpeEl) sharpeEl.textContent = sharpe.toFixed(2);
+
+        const W = canvas!.width;
+        const H = canvas!.height;
+        const pad = { l: 14, r: 14, t: 18, b: 18 };
+        ctx.fillStyle = '#0f0f0e';
+        ctx.fillRect(0, 0, W, H);
+
+        ctx.strokeStyle = '#1e1e1b';
+        ctx.lineWidth = 1;
+        for (let g = 1; g < 5; g++) {
+          const y = pad.t + ((H - pad.t - pad.b) * g) / 5;
+          ctx.beginPath();
+          ctx.moveTo(pad.l, y);
+          ctx.lineTo(W - pad.r, y);
+          ctx.stroke();
+        }
+
+        let minV = Infinity;
+        let maxV = -Infinity;
+        for (let i = WIN; i < N; i++) {
+          minV = Math.min(minV, prices[i], means[i] - zEntry * stds[i]);
+          maxV = Math.max(maxV, prices[i], means[i] + zEntry * stds[i]);
+        }
+        const span = Math.max(1, maxV - minV);
+        const xOf = (i: number) => pad.l + ((i - WIN) / (N - 1 - WIN)) * (W - pad.l - pad.r);
+        const yOf = (v: number) => H - pad.b - ((v - minV) / span) * (H - pad.t - pad.b);
+
+        // Quiet monochrome warm-stone z-score envelope
+        ctx.beginPath();
+        for (let i = WIN; i < N; i++) {
+          const x = xOf(i);
+          const y = yOf(means[i] + zEntry * stds[i]);
+          if (i === WIN) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let i = N - 1; i >= WIN; i--) {
+          ctx.lineTo(xOf(i), yOf(means[i] - zEntry * stds[i]));
+        }
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(242, 239, 233, 0.05)';
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(164, 161, 153, 0.35)';
+        ctx.setLineDash([4, 4]);
+        ctx.lineWidth = 1;
+        for (const sign of [1, -1]) {
+          ctx.beginPath();
+          for (let i = WIN; i < N; i++) {
+            const x = xOf(i);
+            const y = yOf(means[i] + sign * zEntry * stds[i]);
+            if (i === WIN) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Rolling mean
+        ctx.strokeStyle = '#5a5852';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        for (let i = WIN; i < N; i++) {
+          const x = xOf(i);
+          const y = yOf(means[i]);
+          if (i === WIN) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Warm parchment price path
+        ctx.strokeStyle = '#f2efe9';
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        for (let i = WIN; i < N; i++) {
+          const x = xOf(i);
+          const y = yOf(prices[i]);
+          if (i === WIN) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Semantic trade markers
+        for (const sig of signals) {
+          const x = xOf(sig.i);
+          const y = yOf(sig.px);
+          if (sig.side === 'buy') {
+            ctx.fillStyle = '#65a882';
+            ctx.beginPath();
+            ctx.moveTo(x, y - 6);
+            ctx.lineTo(x - 4.5, y + 3);
+            ctx.lineTo(x + 4.5, y + 3);
+            ctx.closePath();
+            ctx.fill();
+          } else if (sig.side === 'sell') {
+            ctx.fillStyle = '#cc6d4d';
+            ctx.beginPath();
+            ctx.moveTo(x, y + 6);
+            ctx.lineTo(x - 4.5, y - 3);
+            ctx.lineTo(x + 4.5, y - 3);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.fillStyle = '#a4a199';
+            ctx.fillRect(x - 2.5, y - 2.5, 5, 5);
+          }
+        }
+      }
+
+      generateSeries();
+      runAndDraw();
+
+      slider.addEventListener('input', runAndDraw);
+      reseedBtn?.addEventListener('click', () => {
+        seed = (seed * 1664525 + 1013904223) >>> 0;
+        generateSeries();
+        runAndDraw();
+      });
+    }
+  }
+</script>
+
+<style>
+  .sys-card {
+    padding: clamp(1.4rem, 3vw, 2.25rem);
+  }
+
+  .sys-grid {
+    display: grid;
+    gap: 2.25rem;
+    align-items: start;
+  }
+
+  @media (min-width: 58rem) {
+    .sys-grid {
+      grid-template-columns: minmax(0, 6fr) minmax(20rem, 6.2fr);
+      gap: 3rem;
+    }
+  }
+
+  .sys-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    font-size: 0.74rem;
+    color: var(--ink-3);
+  }
+
+  .sys-stat {
+    color: var(--ok);
+    font-weight: 600;
+  }
+
+  .sys-name {
+    margin-top: 0.65rem;
+    font-size: clamp(2.1rem, 1.7rem + 1.5vw, 3rem);
+  }
+
+  .sys-role {
+    margin: 0.45rem 0 0;
+    font-size: 0.76rem;
+    color: var(--ink-3);
+  }
+
+  .sys-desc {
+    margin: 1rem 0 0;
+    color: var(--ink-2);
+    font-size: 0.96rem;
+    line-height: 1.68;
+    max-width: 52ch;
+  }
+
+  .tree-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.18rem;
+    margin-top: 1.35rem;
+    padding: 0.9rem 1rem;
+    background: var(--term-bg);
+    border: 1px solid var(--rule-2);
+    font-size: 0.76rem;
+    color: var(--term-muted);
+  }
+
+  .tree-h {
+    color: var(--ink);
+    margin-bottom: 0.15rem;
+    font-weight: 600;
+  }
+
+  .cmd-strip {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-top: 0.85rem;
+    padding: 0.78rem 0.95rem;
+    background: var(--term-bg);
+    border: 1px solid var(--rule-2);
+    font-size: 0.78rem;
+    color: var(--term-ink);
+    overflow-x: auto;
+  }
+
+  .cmd-sig {
+    color: var(--accent);
+  }
+
+  .sim-lab {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .sim-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .sim-ctrl {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-size: 0.76rem;
+    color: var(--ink-2);
+  }
+
+  .sim-ctrl input[type='range'] {
+    width: 8.5rem;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .klein-hi {
+    color: var(--accent-electric);
+    font-weight: 600;
+  }
+
+  .reseed-btn {
+    background: var(--surface-2);
+    border: 1.5px solid var(--rule-strong);
+    color: var(--ink);
+    font-size: 0.74rem;
+    font-weight: 500;
+    padding: 0.34rem 0.72rem;
+    cursor: pointer;
+  }
+
+  .reseed-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent-electric);
+  }
+
+  .sim-canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--rule-2);
+    background: #0a0b0c;
+  }
+
+  .sim-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    background: var(--term-bg);
+    border: 1.5px solid var(--rule-2);
+  }
+
+  .sim-metrics > div {
+    padding: 0.65rem 0.75rem;
+    border-right: 1px solid var(--rule);
+  }
+
+  .sim-metrics > div:last-child {
+    border-right: 0;
+  }
+
+  .sim-metrics dt {
+    font-size: 0.68rem;
+    color: var(--ink-3);
+  }
+
+  .sim-metrics dd {
+    margin: 0.22rem 0 0;
+    font-size: 0.9rem;
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .sim-note {
+    margin: 0;
+    font-size: 0.68rem;
+    color: var(--ink-3);
+  }
+</style>
