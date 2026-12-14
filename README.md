@@ -2,7 +2,7 @@
 
 Personal portfolio and technical workbench for **Jared Gross** ([jaredgrxss.com](https://jaredgrxss.com)).
 
-Built with **Astro** (100% static output), a custom **WebGL2 Bayer-dithered raymarched shader** with live symplectic RK2 orbital trajectories, **GSAP**, interactive engineering widgets (**Mockfish** 64-bit bitboard inspector, **Atom** Ornstein-Uhlenbeck simulator, **Torrential** BitTorrent swarm bitfield, **Orion** CLI preview), GitHub contribution telemetry, Substack archive, and **MDX + KaTeX** lab notes.
+Built with **Astro** (100% static output) in an editorial drafting-paper style — warm paper, ink, ultramarine, and signal orange. The page ships a live Canvas 2D isometric request-lifecycle schematic in the hero, a real GitHub contribution heatmap, interactive exhibits for **Atom** (strategy simulator), **Mockfish** (64-bit bitboard lab), **Torrential** (BitTorrent swarm bitfield), and **Orion** (CLI), a searchable workbench index, an experience ledger, a Substack archive, a `⌘K` command palette, and self-hosted **MDX + KaTeX** lab notes.
 
 ## Local development
 
