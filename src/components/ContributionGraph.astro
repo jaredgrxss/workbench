@@ -1,0 +1,376 @@
+---
+import contributions from '../data/contributions.json';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKS = contributions.weeks;
+
+const monthLabels: { label: string; col: number }[] = [];
+const seenMonths = new Set<string>();
+WEEKS.forEach((week, weekIndex) => {
+  for (const day of week) {
+    const key = day.d.slice(0, 7);
+    if (seenMonths.has(key)) continue;
+    seenMonths.add(key);
+    monthLabels.push({
+      label: MONTHS[Number(key.slice(5, 7)) - 1],
+      col: weekIndex + 2,
+    });
+  }
+});
+
+const WEEKDAYS = [
+  { label: 'Mon', row: 3 },
+  { label: 'Wed', row: 5 },
+  { label: 'Fri', row: 7 },
+];
+---
+
+<div class="contrib-plate" data-anim>
+  <div class="contrib-head">
+    <div class="contrib-title-wrap">
+      <p class="mono contrib-eyebrow">
+        <span class="contrib-pulse" aria-hidden="true"></span>
+        GitHub · @jaredgrxss
+      </p>
+      <h3 class="serif contrib-title">Signal, plotted.</h3>
+      <p class="contrib-note">
+        Every square is a real contribution day, including private work. Mostly building things
+        nobody sees.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="contrib-body">
+  <div
+    class="contrib-scroll"
+    role="img"
+    aria-label={`GitHub contribution heatmap for the last 12 months: ${contributions.total} contributions between Dec 14, 2025 and Dec 14, 2026.`}
+  >
+    <div class="contrib-grid">
+      {
+        monthLabels.map((month) => (
+          <span class="contrib-month mono" style={`grid-column: ${month.col}; grid-row: 1`}>
+            {month.label}
+          </span>
+        ))
+      }
+      {
+        WEEKDAYS.map((day) => (
+          <span class="contrib-weekday mono" style={`grid-column: 1; grid-row: ${day.row}`}>
+            {day.label}
+          </span>
+        ))
+      }
+      {
+        WEEKS.map((week, weekIndex) =>
+          week.map((day, dayIndex) => (
+            <span
+              class={`contrib-cell level-${day.l}`}
+              style={`grid-column: ${weekIndex + 2}; grid-row: ${dayIndex + 2}`}
+              data-day={day.d}
+              data-total={day.c}
+            />
+          )),
+        )
+      }
+    </div>
+  </div>
+
+    <dl class="contrib-stats">
+      <div>
+        <dt class="mono">Last 12 months</dt>
+        <dd data-count="1451" data-format="locale">1,451</dd>
+      </div>
+      <div>
+        <dt class="mono">2026 YTD</dt>
+        <dd data-count="1372" data-format="locale">1,372</dd>
+      </div>
+      <div>
+        <dt class="mono">Since 2023</dt>
+        <dd data-count="1698" data-format="locale">1,698</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="contrib-foot">
+    <div class="contrib-legend mono" aria-hidden="true">
+      <span>Less</span>
+      <span class="legend-cell level-0"></span>
+      <span class="legend-cell level-1"></span>
+      <span class="legend-cell level-2"></span>
+      <span class="legend-cell level-3"></span>
+      <span class="legend-cell level-4"></span>
+      <span>More</span>
+    </div>
+    <a
+      href="https://github.com/jaredgrxss"
+      target="_blank"
+      rel="noreferrer"
+      class="mono contrib-link"
+    >
+      github.com/jaredgrxss ↗
+    </a>
+  </div>
+
+  <div class="contrib-tooltip mono" data-contrib-tooltip hidden></div>
+</div>
+
+<script>
+  const plate = document.querySelector<HTMLElement>('.contrib-plate');
+  const tooltip = plate?.querySelector<HTMLElement>('[data-contrib-tooltip]');
+
+  if (plate && tooltip) {
+    const dateFormat = new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+
+    function showTooltip(cell: HTMLElement) {
+      const day = cell.dataset.day;
+      const count = Number(cell.dataset.total ?? 0);
+      if (!day) return;
+      const formatted = dateFormat.format(new Date(`${day}T00:00:00Z`));
+      tooltip!.textContent = `${formatted} — ${count} ${count === 1 ? 'contribution' : 'contributions'}`;
+      tooltip!.hidden = false;
+
+      const plateRect = plate!.getBoundingClientRect();
+      const cellRect = cell.getBoundingClientRect();
+      const x = cellRect.left - plateRect.left + cellRect.width / 2;
+      const y = cellRect.top - plateRect.top;
+      tooltip!.style.left = `${Math.max(84, Math.min(plateRect.width - 84, x))}px`;
+      tooltip!.style.top = `${y}px`;
+    }
+
+    plate.addEventListener('pointerover', (event) => {
+      const cell = (event.target as HTMLElement).closest<HTMLElement>('.contrib-cell');
+      if (cell) showTooltip(cell);
+    });
+
+    plate.addEventListener('pointerout', (event) => {
+      const cell = (event.target as HTMLElement).closest<HTMLElement>('.contrib-cell');
+      if (cell) tooltip.hidden = true;
+    });
+  }
+</script>
+
+<style>
+  .contrib-plate {
+    position: relative;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    padding: clamp(1.25rem, 3vw, 2.25rem);
+    background: var(--paper-bright);
+    border: 1px solid var(--ink);
+    box-shadow: 6px 6px 0 var(--rule-soft);
+  }
+
+  .contrib-head {
+    padding-bottom: 1.4rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .contrib-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.4rem;
+  }
+
+  .contrib-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem 2.25rem;
+  }
+
+  .contrib-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.62rem;
+    color: var(--ink-3);
+  }
+
+  .contrib-pulse {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+
+  .contrib-title {
+    margin-top: 0.55rem;
+    font-size: clamp(1.9rem, 1.5rem + 1.4vw, 2.75rem);
+    line-height: 0.98;
+  }
+
+  .contrib-note {
+    margin-top: 0.55rem;
+    max-width: 42ch;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+
+  .contrib-stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0.3rem;
+  }
+
+  .contrib-stats dt {
+    font-size: 0.58rem;
+    color: var(--ink-3);
+  }
+
+  .contrib-stats dd {
+    font-family: var(--f-display);
+    font-weight: 800;
+    font-stretch: 112%;
+    font-size: clamp(1.6rem, 1.3rem + 1.2vw, 2.3rem);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .contrib-scroll {
+    overflow-x: auto;
+    padding-bottom: 0.35rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-strong) transparent;
+  }
+
+  .contrib-grid {
+    display: grid;
+    grid-template-columns: 1.65rem repeat(53, 0.88rem);
+    grid-template-rows: 1.05rem repeat(7, 0.88rem);
+    gap: 3px;
+    width: max-content;
+  }
+
+  .contrib-month {
+    font-size: 0.56rem;
+    color: var(--ink-3);
+    letter-spacing: 0.05em;
+    align-self: end;
+    white-space: nowrap;
+  }
+
+  .contrib-weekday {
+    font-size: 0.54rem;
+    color: var(--ink-3);
+    letter-spacing: 0.03em;
+    align-self: center;
+  }
+
+  .contrib-cell {
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 1px;
+    background: var(--rule-soft);
+    transition: transform 120ms ease, outline-color 120ms ease;
+  }
+
+  .contrib-cell:hover {
+    outline: 1.5px solid var(--ink);
+    outline-offset: 1px;
+    transform: scale(1.12);
+  }
+
+  .contrib-cell.level-0 {
+    background: rgba(20, 19, 15, 0.065);
+  }
+
+  .contrib-cell.level-1,
+  .legend-cell.level-1 {
+    background: #cfd6ff;
+  }
+
+  .contrib-cell.level-2,
+  .legend-cell.level-2 {
+    background: #93a0ff;
+  }
+
+  .contrib-cell.level-3,
+  .legend-cell.level-3 {
+    background: #4f62ff;
+  }
+
+  .contrib-cell.level-4,
+  .legend-cell.level-4 {
+    background: var(--cobalt);
+  }
+
+  .contrib-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem 1.5rem;
+    margin-top: 1.1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--rule);
+    font-size: 0.6rem;
+    color: var(--ink-3);
+  }
+
+  .contrib-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    letter-spacing: 0.04em;
+  }
+
+  .legend-cell {
+    width: 0.66rem;
+    height: 0.66rem;
+    background: rgba(20, 19, 15, 0.065);
+    border-radius: 1px;
+  }
+
+  @media (min-width: 1140px) {
+    .contrib-body {
+      grid-template-columns: minmax(0, 1fr) 12.5rem;
+      gap: 2.25rem;
+      align-items: end;
+    }
+
+    .contrib-stats {
+      flex-direction: column;
+      gap: 0.9rem;
+      padding-left: 1.5rem;
+      border-left: 1px solid var(--rule);
+    }
+  }
+
+  .contrib-link {
+    color: var(--ink-2);
+    font-size: 0.6rem;
+    border-bottom: 1px solid var(--rule-strong);
+    padding-bottom: 0.15rem;
+    transition: color 140ms ease, border-color 140ms ease;
+  }
+
+  .contrib-link:hover {
+    color: var(--cobalt);
+    border-color: var(--cobalt);
+  }
+
+  .contrib-tooltip {
+    position: absolute;
+    z-index: 5;
+    transform: translate(-50%, calc(-100% - 9px));
+    padding: 0.42rem 0.55rem;
+    background: var(--ink);
+    color: var(--paper-bright);
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .contrib-tooltip[hidden] {
+    display: none;
+  }
+</style>
