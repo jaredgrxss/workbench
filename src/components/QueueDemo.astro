@@ -1,11 +1,11 @@
 ---
-// Interactive M/M/1 queueing latency visualizer embedded directly inside MDX essays.
+// Interactive M/M/1 queueing latency visualizer embedded inside MDX essays.
 ---
 
 <figure class="queue-demo" data-queue-demo>
   <div class="demo-head">
     <div>
-      <strong class="demo-title">Interactive M/M/1 Utilization Curve</strong>
+      <strong class="demo-title">Interactive M/M/1 utilization curve</strong>
       <p class="demo-sub">Drag utilization ρ toward 1.0 to see how quickly queueing latency explodes.</p>
     </div>
     <div class="demo-readout mono">
@@ -16,30 +16,27 @@
 
   <div class="demo-controls">
     <label for="rho-slider" class="mono">Utilization</label>
-    <input
-      id="rho-slider"
-      type="range"
-      min="10"
-      max="96"
-      value="75"
-      step="1"
-      data-q-slider
-    />
-    <span class="mono" data-q-pct>75%</span>
+    <input id="rho-slider" type="range" min="10" max="96" value="75" step="1" data-q-slider />
+    <span class="mono demo-pct" data-q-pct>75%</span>
   </div>
 
-  <svg viewBox="0 0 560 190" class="demo-svg" role="img" aria-label="M/M/1 response time multiplier versus utilization">
+  <svg
+    viewBox="0 0 560 190"
+    class="demo-svg"
+    role="img"
+    aria-label="M/M/1 response time multiplier versus utilization"
+  >
     <defs>
       <linearGradient id="curve-fill" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#cc6d4d" stop-opacity="0.22" />
-        <stop offset="100%" stop-color="#cc6d4d" stop-opacity="0.0" />
+        <stop offset="0%" stop-color="#2438ff" stop-opacity="0.2" />
+        <stop offset="100%" stop-color="#2438ff" stop-opacity="0" />
       </linearGradient>
     </defs>
 
-    <line x1="46" y1="158" x2="536" y2="158" stroke="#353530" stroke-width="1" />
-    <line x1="46" y1="20" x2="46" y2="158" stroke="#353530" stroke-width="1" />
-    <line x1="46" y1="112" x2="536" y2="112" stroke="#22221f" stroke-width="1" stroke-dasharray="3 4" />
-    <line x1="46" y1="66" x2="536" y2="66" stroke="#22221f" stroke-width="1" stroke-dasharray="3 4" />
+    <line x1="46" y1="158" x2="536" y2="158" stroke="rgba(20,19,15,0.38)" stroke-width="1" />
+    <line x1="46" y1="20" x2="46" y2="158" stroke="rgba(20,19,15,0.38)" stroke-width="1" />
+    <line x1="46" y1="112" x2="536" y2="112" stroke="rgba(20,19,15,0.12)" stroke-width="1" stroke-dasharray="3 4" />
+    <line x1="46" y1="66" x2="536" y2="66" stroke="rgba(20,19,15,0.12)" stroke-width="1" stroke-dasharray="3 4" />
 
     <text x="40" y="161" text-anchor="end" class="axis-txt">1×</text>
     <text x="40" y="115" text-anchor="end" class="axis-txt">10×</text>
@@ -49,9 +46,9 @@
     <text x="536" y="176" text-anchor="end" class="axis-txt">0.96</text>
 
     <path data-q-area fill="url(#curve-fill)" />
-    <path data-q-curve fill="none" stroke="#f2efe9" stroke-width="2" />
-    <line data-q-guide x1="0" y1="20" x2="0" y2="158" stroke="#cc6d4d" stroke-width="1.2" stroke-dasharray="3 3" />
-    <circle data-q-dot cx="0" cy="0" r="5" fill="#cc6d4d" stroke="#141413" stroke-width="2" />
+    <path data-q-curve fill="none" stroke="#2438ff" stroke-width="2" />
+    <line data-q-guide x1="0" y1="20" x2="0" y2="158" stroke="#ff4d1f" stroke-width="1.2" stroke-dasharray="3 3" />
+    <circle data-q-dot cx="0" cy="0" r="5" fill="#ff4d1f" stroke="#fbf8f1" stroke-width="2" />
   </svg>
 
   <figcaption class="demo-foot mono" data-q-summary>
@@ -74,28 +71,28 @@
 
     if (!slider || !curvePath || !areaPath || !dot || !guide) continue;
 
-    const xForRho = (r: number) => 46 + ((r - 0.1) / 0.86) * 490;
-    const yForMult = (m: number) => {
-      const clamped = Math.min(28, Math.max(1, m));
+    const xForRho = (rho: number) => 46 + ((rho - 0.1) / 0.86) * 490;
+    const yForMult = (mult: number) => {
+      const clamped = Math.min(28, Math.max(1, mult));
       return 158 - ((clamped - 1) / 27) * 136;
     };
 
-    const pts: string[] = [];
+    const points: string[] = [];
     for (let i = 10; i <= 96; i++) {
-      const r = i / 100;
-      const m = 1 / (1 - r);
-      pts.push(`${i === 10 ? 'M' : 'L'} ${xForRho(r).toFixed(1)} ${yForMult(m).toFixed(1)}`);
+      const rho = i / 100;
+      const mult = 1 / (1 - rho);
+      points.push(`${i === 10 ? 'M' : 'L'} ${xForRho(rho).toFixed(1)} ${yForMult(mult).toFixed(1)}`);
     }
-    const lineD = pts.join(' ');
-    curvePath.setAttribute('d', lineD);
-    areaPath.setAttribute('d', `${lineD} L ${xForRho(0.96).toFixed(1)} 158 L 46 158 Z`);
+    const linePath = points.join(' ');
+    curvePath.setAttribute('d', linePath);
+    areaPath.setAttribute('d', `${linePath} L ${xForRho(0.96).toFixed(1)} 158 L 46 158 Z`);
 
     const update = () => {
       const pct = Number(slider.value);
-      const r = pct / 100;
-      const totalMult = 1 / (1 - r);
-      const queueMult = r / (1 - r);
-      const x = xForRho(r);
+      const rho = pct / 100;
+      const totalMult = 1 / (1 - rho);
+      const queueMult = rho / (1 - rho);
+      const x = xForRho(rho);
       const y = yForMult(totalMult);
 
       dot.setAttribute('cx', x.toFixed(1));
@@ -103,7 +100,7 @@
       guide.setAttribute('x1', x.toFixed(1));
       guide.setAttribute('x2', x.toFixed(1));
 
-      if (rhoOut) rhoOut.textContent = r.toFixed(2);
+      if (rhoOut) rhoOut.textContent = rho.toFixed(2);
       if (pctOut) pctOut.textContent = `${pct}%`;
       if (waitOut) waitOut.textContent = `${totalMult.toFixed(1)}×`;
       if (summaryOut) {
@@ -118,10 +115,10 @@
 
 <style>
   .queue-demo {
-    margin: 2rem 0;
-    padding: 1.3rem 1.4rem;
-    background: var(--surface);
-    border: 1px solid var(--rule-2);
+    margin: 2.25rem 0;
+    padding: clamp(1rem, 2.5vw, 1.4rem);
+    background: var(--paper-bright);
+    border: 1px solid var(--ink);
   }
 
   .demo-head {
@@ -134,13 +131,15 @@
 
   .demo-title {
     font-family: var(--f-display);
-    font-size: 1.05rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 700;
+    font-stretch: 108%;
+    letter-spacing: -0.01em;
     color: var(--ink);
   }
 
   .demo-sub {
-    margin: 0.25rem 0 0;
+    margin-top: 0.3rem;
     font-size: 0.85rem;
     color: var(--ink-2);
   }
@@ -148,46 +147,77 @@
   .demo-readout {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.9rem;
-    font-size: 0.8rem;
+    gap: 0.4rem 1rem;
+    font-size: 0.62rem;
     color: var(--ink-2);
   }
 
   .demo-readout strong {
-    color: var(--accent-electric);
+    color: var(--cobalt);
+    font-weight: 600;
   }
 
   .demo-controls {
     display: flex;
     align-items: center;
     gap: 0.85rem;
-    margin-top: 1rem;
-    font-size: 0.78rem;
+    margin-top: 1.1rem;
+    font-size: 0.6rem;
     color: var(--ink-2);
   }
 
   .demo-controls input[type='range'] {
     flex: 1;
-    accent-color: var(--accent);
+    min-width: 0;
+    height: 2px;
+    appearance: none;
+    background: var(--rule-strong);
+    accent-color: var(--cobalt);
     cursor: pointer;
+  }
+
+  .demo-controls input[type='range']::-webkit-slider-thumb {
+    appearance: none;
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--orange);
+    border: 1px solid var(--paper-bright);
+  }
+
+  .demo-controls input[type='range']::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: var(--orange);
+    border: 1px solid var(--paper-bright);
+  }
+
+  .demo-pct {
+    color: var(--ink);
+    min-width: 2.6rem;
+    text-align: right;
   }
 
   .demo-svg {
     display: block;
     width: 100%;
     height: auto;
-    margin-top: 0.85rem;
+    margin-top: 0.7rem;
   }
 
   .axis-txt {
-    fill: #687080;
+    fill: var(--ink-3);
     font-family: var(--f-mono);
     font-size: 10px;
   }
 
   .demo-foot {
-    margin-top: 0.75rem;
-    font-size: 0.76rem;
+    margin-top: 0.6rem;
+    font-size: 0.58rem;
+    line-height: 1.55;
     color: var(--ink-2);
+    text-transform: none;
+    letter-spacing: 0.02em;
   }
 </style>

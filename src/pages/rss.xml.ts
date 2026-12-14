@@ -8,8 +8,8 @@ export async function GET(context: APIContext) {
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 
   return rss({
-    title: `${profile.name} — Workbench`,
-    description: profile.description,
+    title: `${profile.name} — Notes`,
+    description: 'Notes on distributed systems, quant infrastructure, and engineering craft by Jared Gross.',
     site: context.site ?? profile.url,
     items: posts.map((post) => ({
       title: post.data.title,

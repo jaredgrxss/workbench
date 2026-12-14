@@ -1,0 +1,284 @@
+---
+import { getCollection } from 'astro:content';
+import { substackEssays } from '../data/writing';
+import { profile } from '../data/jared';
+
+const localNotes = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+);
+
+const recentEssays = substackEssays.slice(0, 6);
+
+const formatDate = (date: Date) =>
+  date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
+---
+
+<section class="section writing" id="writing" aria-labelledby="writing-title">
+  <div class="wrap">
+    <div class="section-rule" data-reveal><span>04 / Writing</span></div>
+
+    <div class="writing-head">
+      <h2 class="section-title" id="writing-title" data-reveal>
+        Notes from <em><span class="title-accent">the workbench.</span></em>
+      </h2>
+      <div class="writing-side" data-reveal>
+        <p class="section-lede">
+          Long-form notes on distributed systems, quant infrastructure, and craft — with live
+          math and embedded demos. Plus a broader archive on Substack.
+        </p>
+        <a href="/writing" class="btn btn--ghost writing-all">
+          All notes <span class="btn-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="note-cards">
+      {
+        localNotes.map((note, index) => (
+          <a href={`/writing/${note.id}`} class="note-card" data-reveal>
+            <span class="note-num mono">{String(index + 1).padStart(2, '0')}</span>
+            <span class="note-card-body">
+              <span class="note-meta mono">
+                <span>{note.data.topic}</span>
+                <span>{formatDate(note.data.date)}</span>
+                <span>{note.data.readingTime}</span>
+              </span>
+              <span class="note-title serif">{note.data.title}</span>
+              <span class="note-desc">{note.data.description}</span>
+            </span>
+            <span class="note-arrow" aria-hidden="true">→</span>
+          </a>
+        ))
+      }
+    </div>
+
+    <div class="substack" data-reveal>
+      <div class="substack-head">
+        <span class="mono">From the Substack archive · {substackEssays.length} essays</span>
+        <a
+          href={profile.links.substack}
+          target="_blank"
+          rel="noreferrer"
+          class="mono substack-link"
+        >
+          jaredblogs.substack.com ↗
+        </a>
+      </div>
+      <ul class="sub-list">
+        {
+          recentEssays.map((essay) => (
+            <li>
+              <a href={essay.url} target="_blank" rel="noreferrer" class="sub-row">
+                <span class="sub-date mono">{essay.date}</span>
+                <span class="sub-title">{essay.title}</span>
+                <span class="sub-topic mono">{essay.topic}</span>
+                <span class="sub-arrow" aria-hidden="true">↗</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .writing-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: end;
+    margin-top: 1.5rem;
+    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .writing-side {
+    display: grid;
+    gap: 1.15rem;
+    justify-items: start;
+  }
+
+  .note-cards {
+    display: grid;
+    border-top: 1px solid var(--ink);
+  }
+
+  .note-card {
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    gap: 0.85rem;
+    align-items: start;
+    padding: 1.35rem 0.4rem 1.45rem 0;
+    border-bottom: 1px solid var(--rule);
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      padding 240ms var(--ease-out);
+  }
+
+  .note-num {
+    padding-top: 0.25rem;
+    font-size: 0.58rem;
+    color: var(--ink-3);
+  }
+
+  .note-card-body {
+    display: grid;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  .note-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    font-size: 0.56rem;
+    color: var(--ink-3);
+  }
+
+  .note-meta span:first-child {
+    color: var(--cobalt);
+  }
+
+  .note-title {
+    font-size: clamp(1.55rem, 1.25rem + 1.35vw, 2.35rem);
+    line-height: 1.02;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+
+  .note-desc {
+    max-width: 62ch;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--ink-2);
+  }
+
+  .note-arrow {
+    padding-top: 0.2rem;
+    font-size: 1.35rem;
+    line-height: 1;
+    color: var(--ink-3);
+    transition:
+      transform 240ms var(--ease-out),
+      color 180ms ease;
+  }
+
+  .note-card:hover {
+    background: var(--ink);
+    color: var(--paper-bright);
+    padding-left: 0.85rem;
+    padding-right: 0.85rem;
+  }
+
+  .note-card:hover .note-num,
+  .note-card:hover .note-meta,
+  .note-card:hover .note-desc {
+    color: rgba(248, 245, 238, 0.68);
+  }
+
+  .note-card:hover .note-meta span:first-child {
+    color: #9aa6ff;
+  }
+
+  .note-card:hover .note-arrow {
+    color: var(--paper-bright);
+    transform: translateX(5px);
+  }
+
+  .substack {
+    margin-top: clamp(2.25rem, 4vw, 3.25rem);
+  }
+
+  .substack-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--ink);
+    font-size: 0.6rem;
+    color: var(--ink-3);
+  }
+
+  .substack-link {
+    font-size: 0.6rem;
+    color: var(--ink-2);
+    border-bottom: 1px solid var(--rule-strong);
+    padding-bottom: 0.12rem;
+    transition: color 140ms ease, border-color 140ms ease;
+  }
+
+  .substack-link:hover {
+    color: var(--cobalt);
+    border-color: var(--cobalt);
+  }
+
+  .sub-row {
+    display: grid;
+    grid-template-columns: 5.2rem minmax(0, 1fr) auto;
+    gap: 0.35rem 1rem;
+    align-items: baseline;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .sub-date {
+    font-size: 0.56rem;
+    color: var(--ink-3);
+  }
+
+  .sub-title {
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.35;
+    transition: color 150ms ease;
+  }
+
+  .sub-topic {
+    font-size: 0.5rem;
+    color: var(--cobalt);
+  }
+
+  .sub-arrow {
+    display: none;
+    color: var(--ink-3);
+    font-size: 0.85rem;
+  }
+
+  .sub-row:hover .sub-title {
+    color: var(--cobalt);
+  }
+
+  @media (min-width: 760px) {
+    .writing-head {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 3rem;
+    }
+
+    .note-card {
+      grid-template-columns: 2.4rem minmax(0, 1fr) 2.5rem;
+      gap: 1rem;
+      padding-block: 1.65rem 1.75rem;
+    }
+
+    .note-arrow {
+      font-size: 1.6rem;
+    }
+
+    .sub-row {
+      grid-template-columns: 6rem minmax(0, 1fr) 5.5rem 1.1rem;
+      gap: 1.25rem;
+    }
+
+    .sub-arrow {
+      display: inline;
+      justify-self: end;
+    }
+
+    .sub-topic {
+      text-align: right;
+    }
+  }
+</style>
