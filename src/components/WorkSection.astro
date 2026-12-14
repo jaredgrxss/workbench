@@ -1,0 +1,61 @@
+---
+import AtomExhibit from './AtomExhibit.astro';
+import MockfishExhibit from './MockfishExhibit.astro';
+import SwarmAndOrion from './SwarmAndOrion.astro';
+import OtherBuilds from './OtherBuilds.astro';
+---
+
+<section class="section work" id="work" aria-labelledby="work-title">
+  <div class="wrap">
+    <div class="section-rule" data-reveal><span>02 / Selected work</span></div>
+
+    <div class="work-head">
+      <h2 class="section-title" id="work-title" data-reveal>
+        Built from <em><span class="title-accent">first principles.</span></em>
+      </h2>
+      <p class="section-lede" data-reveal>
+        A chess engine, a trading platform, a BitTorrent client, and a dependency analyzer — all
+        running live in this page. Poke at them, move the sliders, click the squares.
+      </p>
+    </div>
+
+    <div class="exhibits">
+      <AtomExhibit />
+      <MockfishExhibit />
+      <SwarmAndOrion />
+    </div>
+
+    <OtherBuilds />
+  </div>
+</section>
+
+<style>
+  .work-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: end;
+    margin-top: 1.5rem;
+    margin-bottom: clamp(2rem, 4vw, 3.5rem);
+  }
+
+  .work-head .section-title {
+    max-width: 13ch;
+  }
+
+  .exhibits {
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 860px) {
+    .work-head {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 3rem;
+    }
+
+    .work-head .section-lede {
+      justify-self: end;
+    }
+  }
+</style>
