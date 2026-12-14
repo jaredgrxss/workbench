@@ -1,8 +1,9 @@
 ---
-import '@fontsource-variable/fraunces/full.css';
-import '@fontsource/ibm-plex-sans/400.css';
-import '@fontsource/ibm-plex-sans/500.css';
-import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource/instrument-serif/400.css';
+import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/instrument-sans/wght.css';
+import '@fontsource-variable/instrument-sans/wght-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
 import '@fontsource/ibm-plex-mono/600.css';
@@ -30,16 +31,22 @@ const canonical = new URL(Astro.url.pathname, profile.url);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#141413" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#efebe1" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" type="application/rss+xml" title={`${profile.name} — Workbench`} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${profile.name} — Notes`} href="/rss.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+    </script>
   </head>
   <body>
+    <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
     <a class="skip-link" href="#main">Skip to content</a>
     <Header />
     <main id="main">
@@ -47,23 +54,28 @@ const canonical = new URL(Astro.url.pathname, profile.url);
     </main>
     <Footer />
     <CommandPalette />
+    <script>
+      import '../scripts/delight';
+    </script>
   </body>
 </html>
 
 <style>
-  .skip-link {
+  .scroll-progress {
     position: fixed;
-    top: -4rem;
-    left: 1rem;
-    z-index: 120;
-    padding: 0.55rem 0.9rem;
-    background: var(--ink);
-    color: var(--bg);
-    border: 1.5px solid var(--accent);
-    font-size: var(--step--2);
-    transition: top 120ms ease;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    z-index: 90;
+    pointer-events: none;
   }
-  .skip-link:focus {
-    top: 0.75rem;
+
+  .scroll-progress span {
+    display: block;
+    height: 100%;
+    background: var(--cobalt);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
   }
 </style>
