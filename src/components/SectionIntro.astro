@@ -1,0 +1,92 @@
+---
+interface Props {
+  index: string;
+  label: string;
+  id?: string;
+}
+
+const { index, label, id } = Astro.props;
+---
+
+<header class="section-intro" data-reveal>
+  <div class="intro-rule">
+    <span class="eyebrow intro-index">{index}</span>
+    <span class="eyebrow">{label}</span>
+    <span class="intro-line" aria-hidden="true"></span>
+  </div>
+
+  <div class="intro-body">
+    <h2 class="intro-title" id={id}>
+      <slot />
+    </h2>
+    <div class="intro-aside">
+      <slot name="aside" />
+    </div>
+  </div>
+</header>
+
+<style>
+  .section-intro {
+    margin-bottom: clamp(2.75rem, 5.5vw, 4.75rem);
+  }
+
+  .intro-rule {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .intro-index {
+    color: var(--accent);
+    font-weight: 650;
+  }
+
+  .intro-line {
+    flex: 1;
+    height: 1px;
+    background: var(--rule-soft);
+  }
+
+  .intro-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem 4rem;
+    align-items: end;
+    padding-top: clamp(1.4rem, 3vw, 2.4rem);
+  }
+
+  .intro-title {
+    max-width: 15ch;
+    font-family: var(--f-serif);
+    font-weight: 420;
+    font-size: clamp(2.6rem, 5.2vw, 4.8rem);
+    line-height: 0.98;
+    letter-spacing: -0.032em;
+    color: var(--fg);
+    text-wrap: balance;
+  }
+
+  .intro-aside {
+    max-width: 40ch;
+    justify-self: start;
+  }
+
+  .intro-aside :global(p) {
+    font-size: 0.98rem;
+    line-height: 1.68;
+    color: var(--fg-muted);
+  }
+
+  @media (min-width: 900px) {
+    .intro-body {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    }
+
+    .intro-aside {
+      justify-self: end;
+      padding-bottom: 0.4rem;
+    }
+  }
+</style>

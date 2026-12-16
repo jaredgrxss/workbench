@@ -1,0 +1,969 @@
+---
+const metricsPayload = JSON.stringify({
+  netWorth: '$84,290',
+  periods: {
+    week: {
+      netDelta: '+0.8%',
+      spend: '$486',
+      spendLabel: 'Spending · this week',
+      spendDelta: '−14% vs last week',
+      spendTone: 'good',
+      budget: 71,
+      chartTotal: '$486 this week',
+      chart: [62, 48, 55, 40, 78, 92, 61],
+      labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+      summary:
+        'You spent $486 this week — 14% under your weekly pace. Groceries and dining were the biggest movers.',
+    },
+    month: {
+      netDelta: '+2.4%',
+      spend: '$2,184',
+      spendLabel: 'Spending · this month',
+      spendDelta: '+6% vs last month',
+      spendTone: 'watch',
+      budget: 72,
+      chartTotal: '$2,184 this month',
+      chart: [160, 142, 188, 165, 212, 194, 236, 205, 252, 228, 270, 246],
+      labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4'],
+      summary:
+        'Spending is up 6% from last month, driven by one annual insurance charge. Recurring subscriptions are flat.',
+    },
+    year: {
+      netDelta: '+18.6% YTD',
+      spend: '$31,460',
+      spendLabel: 'Spending · this year',
+      spendDelta: '+3.1% vs last year',
+      spendTone: 'watch',
+      budget: 68,
+      chartTotal: '$31,460 this year',
+      chart: [2100, 2380, 2210, 2650, 2490, 2880, 2700, 3040, 2890, 3260, 3120, 3410],
+      labels: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'],
+      summary:
+        "You're on pace to save 24% of income this year. Housing remains your largest category at 34%.",
+    },
+  },
+}).replace(/</g, '\\u003c');
+---
+
+<article class="case metrics-case" id="metrics" data-reveal>
+  <header class="case-head">
+    <div class="case-heading">
+      <p class="eyebrow">Flagship — Personal finance</p>
+      <h3 class="case-title">Metrics</h3>
+      <p class="case-sub">
+        A calm, long-horizon view of your money — accounts, spending, budgets, investments, and a
+        weekly summary that explains what changed.
+      </p>
+    </div>
+
+    <dl class="case-meta">
+      <div>
+        <dt>Role</dt>
+        <dd>Design &amp; engineering</dd>
+      </div>
+      <div>
+        <dt>Year</dt>
+        <dd>2026</dd>
+      </div>
+      <div>
+        <dt>Stack</dt>
+        <dd>Next.js 16, React 19, TypeScript, MongoDB, Plaid, OpenAI</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd>
+          <a
+            href="https://github.com/jaredgrxss/metrics"
+            target="_blank"
+            rel="noreferrer"
+            class="text-link"
+          >
+            Public on GitHub ↗
+          </a>
+        </dd>
+      </div>
+    </dl>
+  </header>
+
+  <figure class="case-figure">
+    <div class="metrics-plate">
+      <div class="metrics-window" data-metrics-demo>
+        <aside class="m-side" aria-hidden="true">
+          <div class="m-brand">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M4 19V5l8 8 8-8v14"
+                stroke="currentColor"
+                stroke-width="2.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"></path>
+              <circle cx="20" cy="19" r="1.9" fill="#b9653b"></circle>
+            </svg>
+            <span>Metrics</span>
+          </div>
+          <div class="m-nav">
+            <span class="m-nav-item is-active">Overview</span>
+            <span class="m-nav-item">Accounts</span>
+            <span class="m-nav-item">Transactions</span>
+            <span class="m-nav-item">Budgets</span>
+            <span class="m-nav-item">Investments</span>
+          </div>
+          <div class="m-side-foot">
+            <span class="m-sync-dot"></span>3 accounts synced
+          </div>
+        </aside>
+
+        <div class="m-main">
+          <div class="m-head">
+            <div>
+              <div class="eyebrow m-eyebrow">Overview</div>
+              <div class="m-title">Your money, in focus.</div>
+            </div>
+            <div class="m-periods" role="tablist" aria-label="Metrics time horizon">
+              <button type="button" class="m-period" role="tab" aria-selected="false" data-metrics-period="week">Week</button>
+              <button type="button" class="m-period is-active" role="tab" aria-selected="true" data-metrics-period="month">Month</button>
+              <button type="button" class="m-period" role="tab" aria-selected="false" data-metrics-period="year">Year</button>
+            </div>
+          </div>
+
+          <div class="m-kpis">
+            <div class="m-kpi">
+              <span class="m-kpi-label">Net worth</span>
+              <span class="m-kpi-value" data-metrics-networth>$84,290</span>
+              <span class="m-kpi-note" data-metrics-netdelta>+2.4%</span>
+            </div>
+            <div class="m-kpi">
+              <span class="m-kpi-label" data-metrics-spend-label>Spending · this month</span>
+              <span class="m-kpi-value" data-metrics-spend>$2,184</span>
+              <span class="m-kpi-note is-watch" data-metrics-spend-delta>+6% vs last month</span>
+            </div>
+            <div class="m-kpi">
+              <span class="m-kpi-label">Budget used</span>
+              <span class="m-kpi-value" data-metrics-budget>72%</span>
+              <div class="m-budget-line" aria-hidden="true">
+                <span data-metrics-budget-bar style="width: 72%"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="m-panels">
+            <div class="m-chart-panel">
+              <div class="m-panel-head">
+                <span class="m-panel-title">Spending trend</span>
+                <span class="m-panel-sub" data-metrics-chart-total>$2,184 this month</span>
+              </div>
+
+              <svg
+                class="m-chart"
+                viewBox="0 0 520 196"
+                role="img"
+                aria-label="Illustrative spending trend chart"
+              >
+                <defs>
+                  <linearGradient id="metrics-area-fill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1e4639" stop-opacity="0.18"></stop>
+                    <stop offset="100%" stop-color="#1e4639" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+                <g stroke="rgba(21,22,17,0.09)" stroke-width="1">
+                  <line x1="6" y1="42" x2="514" y2="42"></line>
+                  <line x1="6" y1="92" x2="514" y2="92"></line>
+                  <line x1="6" y1="142" x2="514" y2="142"></line>
+                  <line x1="6" y1="174" x2="514" y2="174"></line>
+                </g>
+                <path data-metrics-area fill="url(#metrics-area-fill)"></path>
+                <path
+                  data-metrics-line
+                  fill="none"
+                  stroke="#1e4639"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"></path>
+                <circle data-metrics-dot r="4" fill="#b9653b" stroke="#faf7f0" stroke-width="2"></circle>
+              </svg>
+
+              <div class="m-chart-labels" data-metrics-labels></div>
+            </div>
+
+            <aside class="m-ai-card">
+              <div class="m-ai-head"><span class="m-ai-mark" aria-hidden="true">✳</span> AI summary</div>
+              <p class="m-ai-text" data-metrics-summary></p>
+              <div class="m-ai-foot">Grounded in synced accounts · illustrative</div>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <figcaption class="fig-caption">
+      <span class="fig-num">Fig. 02</span>
+      Metrics dashboard with weekly spending, budgets, and an AI summary grounded in synced
+      accounts. Illustrative product mockup; real data stays private.
+    </figcaption>
+  </figure>
+
+  <div class="case-notes">
+    <div class="case-note">
+      <h4 class="eyebrow note-label">The problem</h4>
+      <p>
+        Most finance apps are good at showing what you spent this month. They're less good at
+        showing what your habits mean over years. Metrics is built around the long view: a quiet,
+        complete picture of where your money is and where it's heading.
+      </p>
+      <p>
+        It needed to be analytical without feeling like a spreadsheet — something you could open on
+        a Sunday and actually understand.
+      </p>
+    </div>
+
+    <div class="case-note">
+      <h4 class="eyebrow note-label">What I built</h4>
+      <p>
+        I designed and built Metrics as a full-stack product: Plaid account linking and transaction
+        sync, category budgets and recurring-charge detection, investment snapshots, and AI
+        summaries that stay grounded in the user's own data. The dashboard is deliberately calm —
+        fewer numbers, better context.
+      </p>
+      <ul class="detail-list">
+        <li><span class="detail-mark" aria-hidden="true"></span>Plaid + sync — linked accounts, balances, and categorized transactions.</li>
+        <li><span class="detail-mark" aria-hidden="true"></span>Budgets &amp; trends — category limits, recurring charges, and spending analysis.</li>
+        <li><span class="detail-mark" aria-hidden="true"></span>Long-horizon view — net worth history and investment snapshots.</li>
+        <li><span class="detail-mark" aria-hidden="true"></span>AI summaries — plain-English explanations grounded in synced data.</li>
+      </ul>
+      <p class="case-close">
+        149 commits · 40 pull requests ·
+        <a href="https://github.com/jaredgrxss/metrics" target="_blank" rel="noreferrer" class="text-link">source on GitHub ↗</a>
+      </p>
+    </div>
+  </div>
+</article>
+
+<script type="application/json" id="metrics-data" set:html={metricsPayload} />
+
+<script>
+  interface MetricsPeriod {
+    netDelta: string;
+    spend: string;
+    spendLabel: string;
+    spendDelta: string;
+    spendTone: 'good' | 'watch';
+    budget: number;
+    chartTotal: string;
+    chart: number[];
+    labels: string[];
+    summary: string;
+  }
+
+  interface MetricsPayload {
+    netWorth: string;
+    periods: Record<string, MetricsPeriod>;
+  }
+
+  function initMetricsDemo() {
+    const root = document.querySelector<HTMLElement>('[data-metrics-demo]');
+    const dataEl = document.querySelector<HTMLScriptElement>('#metrics-data');
+    if (!root || !dataEl) return;
+
+    let payload: MetricsPayload;
+    try {
+      payload = JSON.parse(dataEl.textContent ?? '{}') as MetricsPayload;
+    } catch {
+      return;
+    }
+    if (!payload.periods) return;
+
+    const el = {
+      tabs: Array.from(root.querySelectorAll<HTMLButtonElement>('[data-metrics-period]')),
+      networth: root.querySelector<HTMLElement>('[data-metrics-networth]'),
+      netdelta: root.querySelector<HTMLElement>('[data-metrics-netdelta]'),
+      spend: root.querySelector<HTMLElement>('[data-metrics-spend]'),
+      spendLabel: root.querySelector<HTMLElement>('[data-metrics-spend-label]'),
+      spendDelta: root.querySelector<HTMLElement>('[data-metrics-spend-delta]'),
+      budget: root.querySelector<HTMLElement>('[data-metrics-budget]'),
+      budgetBar: root.querySelector<HTMLElement>('[data-metrics-budget-bar]'),
+      chartTotal: root.querySelector<HTMLElement>('[data-metrics-chart-total]'),
+      chartLine: root.querySelector<SVGPathElement>('[data-metrics-line]'),
+      chartArea: root.querySelector<SVGPathElement>('[data-metrics-area]'),
+      chartDot: root.querySelector<SVGCircleElement>('[data-metrics-dot]'),
+      chartLabels: root.querySelector<HTMLElement>('[data-metrics-labels]'),
+      summary: root.querySelector<HTMLElement>('[data-metrics-summary]'),
+    };
+
+    function buildPoints(values: number[]) {
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const span = max - min || 1;
+      const left = 8;
+      const right = 512;
+      const top = 22;
+      const bottom = 152;
+
+      return values.map((value, index) => ({
+        x: left + (index / Math.max(1, values.length - 1)) * (right - left),
+        y: bottom - ((value - min) / span) * (bottom - top),
+      }));
+    }
+
+    function smoothLine(points: { x: number; y: number }[]) {
+      if (points.length < 2) return '';
+      let path = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+      for (let i = 0; i < points.length - 1; i++) {
+        const current = points[i];
+        const next = points[i + 1];
+        const midX = ((current.x + next.x) / 2).toFixed(1);
+        path += ` C ${midX} ${current.y.toFixed(1)}, ${midX} ${next.y.toFixed(1)}, ${next.x.toFixed(1)} ${next.y.toFixed(1)}`;
+      }
+      return path;
+    }
+
+    function render(periodKey: string) {
+      const period = payload.periods[periodKey];
+      if (!period) return;
+
+      for (const tab of el.tabs) {
+        const active = tab.dataset.metricsPeriod === periodKey;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      }
+
+      if (el.networth) el.networth.textContent = payload.netWorth;
+      if (el.netdelta) el.netdelta.textContent = period.netDelta;
+      if (el.spend) el.spend.textContent = period.spend;
+      if (el.spendLabel) el.spendLabel.textContent = period.spendLabel;
+      if (el.spendDelta) {
+        el.spendDelta.textContent = period.spendDelta;
+        el.spendDelta.classList.toggle('is-watch', period.spendTone === 'watch');
+      }
+      if (el.budget) el.budget.textContent = `${period.budget}%`;
+      if (el.budgetBar) el.budgetBar.style.width = `${period.budget}%`;
+      if (el.chartTotal) el.chartTotal.textContent = period.chartTotal;
+      if (el.summary) el.summary.textContent = period.summary;
+
+      const points = buildPoints(period.chart);
+      const line = smoothLine(points);
+      const first = points[0];
+      const last = points[points.length - 1];
+
+      if (el.chartLine) el.chartLine.setAttribute('d', line);
+      if (el.chartArea) {
+        el.chartArea.setAttribute(
+          'd',
+          `${line} L ${last.x.toFixed(1)} 174 L ${first.x.toFixed(1)} 174 Z`,
+        );
+      }
+      if (el.chartDot) {
+        el.chartDot.setAttribute('cx', last.x.toFixed(1));
+        el.chartDot.setAttribute('cy', last.y.toFixed(1));
+      }
+
+      if (el.chartLabels) {
+        el.chartLabels.replaceChildren(
+          ...period.labels.map((label) => {
+            const span = document.createElement('span');
+            span.textContent = label;
+            return span;
+          }),
+        );
+      }
+    }
+
+    for (const tab of el.tabs) {
+      tab.addEventListener('click', () => {
+        const period = tab.dataset.metricsPeriod;
+        if (period) render(period);
+      });
+
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+        event.preventDefault();
+        const index = el.tabs.indexOf(tab);
+        const nextTab = el.tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + el.tabs.length) % el.tabs.length];
+        if (!nextTab) return;
+        nextTab.focus();
+        const period = nextTab.dataset.metricsPeriod;
+        if (period) render(period);
+      });
+    }
+
+    render('month');
+  }
+
+  initMetricsDemo();
+</script>
+
+<style>
+  .case {
+    scroll-margin-top: 5rem;
+  }
+
+  .case-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem 4rem;
+    padding-top: clamp(2.25rem, 4.5vw, 3.5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .case-heading {
+    min-width: 0;
+  }
+
+  .case-title {
+    margin-top: 0.75rem;
+    font-family: var(--f-serif);
+    font-weight: 420;
+    font-size: clamp(3rem, 6vw, 5.4rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+
+  .case-sub {
+    max-width: 34ch;
+    margin-top: 1rem;
+    font-family: var(--f-serif);
+    font-weight: 380;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    color: var(--ink-soft);
+  }
+
+  .case-meta {
+    display: grid;
+    align-content: start;
+    font-size: 0.84rem;
+  }
+
+  .case-meta > div {
+    display: grid;
+    grid-template-columns: 4.3rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .case-meta > div:last-child {
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .case-meta dt {
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    line-height: 1.65;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .case-meta dd {
+    font-size: 0.83rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .case-figure {
+    margin-top: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .metrics-plate {
+    padding: clamp(0.85rem, 2.6vw, 2.75rem);
+    border-radius: 5px;
+    background:
+      radial-gradient(70% 70% at 85% 0%, rgba(255, 255, 255, 0.55), transparent 58%),
+      var(--stone);
+    box-shadow:
+      0 44px 80px -58px rgba(21, 22, 17, 0.45),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  .fig-caption {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    margin-top: 0.9rem;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .fig-num {
+    flex: none;
+    font-family: var(--f-sans);
+    font-style: normal;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pine);
+  }
+
+  /* ---------- Metrics product window ---------- */
+
+  .metrics-window {
+    --m-line: rgba(21, 22, 17, 0.12);
+    --m-line-soft: rgba(21, 22, 17, 0.075);
+    container-type: inline-size;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    border-radius: 4px;
+    background: #faf8f2;
+    color: var(--ink);
+    border: 1px solid rgba(21, 22, 17, 0.14);
+    box-shadow:
+      0 32px 70px -36px rgba(21, 22, 17, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    overflow: hidden;
+  }
+
+  .m-side {
+    display: none;
+    flex-direction: column;
+    gap: 1.4rem;
+    padding: 1.1rem 0.8rem 0.9rem;
+    border-right: 1px solid var(--m-line-soft);
+    background: #f1ece1;
+  }
+
+  .m-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding-inline: 0.35rem;
+    font-family: var(--f-sans);
+    font-size: 0.92rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .m-brand svg {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .m-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.05rem;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .m-nav-item {
+    padding: 0.42rem 0.55rem;
+    border-left: 1.5px solid transparent;
+    line-height: 1.3;
+  }
+
+  .m-nav-item.is-active {
+    border-left-color: var(--pine);
+    background: rgba(30, 70, 57, 0.055);
+    font-weight: 600;
+    color: var(--pine);
+  }
+
+  .m-side-foot {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding: 0.65rem 0.55rem 0;
+    border-top: 1px solid var(--m-line-soft);
+    font-size: 0.61rem;
+    letter-spacing: 0.03em;
+    color: var(--dim);
+  }
+
+  .m-sync-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--pine);
+  }
+
+  .m-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+    min-width: 0;
+    min-height: 31rem;
+    padding: clamp(0.85rem, 2vw, 1.45rem);
+  }
+
+  .m-eyebrow {
+    font-size: 0.56rem;
+    color: var(--dim);
+  }
+
+  .m-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.55rem 1.25rem;
+  }
+
+  .m-title {
+    margin-top: 0.35rem;
+    font-family: var(--f-serif);
+    font-weight: 430;
+    font-size: clamp(1.35rem, 2.2vw, 1.72rem);
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .m-periods {
+    display: inline-flex;
+    gap: 1rem;
+  }
+
+  .m-period {
+    position: relative;
+    padding-bottom: 0.2rem;
+    font-family: var(--f-sans);
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--muted);
+    transition: color 160ms ease;
+  }
+
+  .m-period::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--pine);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 300ms var(--ease);
+  }
+
+  .m-period:hover {
+    color: var(--ink);
+  }
+
+  .m-period.is-active {
+    font-weight: 600;
+    color: var(--pine);
+  }
+
+  .m-period.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .m-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    padding: 0.95rem 0 0.9rem;
+    border-top: 1px solid var(--m-line);
+    border-bottom: 1px solid var(--m-line-soft);
+  }
+
+  .m-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+  }
+
+  .m-kpi + .m-kpi {
+    padding-left: 1.25rem;
+    border-left: 1px solid var(--m-line-soft);
+  }
+
+  .m-kpi-label {
+    font-family: var(--f-sans);
+    font-size: 0.57rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    line-height: 1.35;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .m-kpi-value {
+    font-family: var(--f-serif);
+    font-weight: 450;
+    font-size: clamp(1.55rem, 2.7vw, 2.2rem);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .m-kpi-note {
+    font-family: var(--f-sans);
+    font-size: 0.71rem;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--pine);
+  }
+
+  .m-kpi-note.is-watch {
+    color: var(--copper);
+  }
+
+  .m-budget-line {
+    height: 2px;
+    margin-top: 0.35rem;
+    background: rgba(21, 22, 17, 0.1);
+    overflow: hidden;
+  }
+
+  .m-budget-line span {
+    display: block;
+    height: 100%;
+    background: var(--pine);
+    transition: width 500ms var(--ease);
+  }
+
+  .m-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.1rem;
+    flex: 1;
+  }
+
+  .m-chart-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .m-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 0.8rem;
+  }
+
+  .m-panel-title {
+    font-family: var(--f-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    color: var(--ink);
+  }
+
+  .m-panel-sub {
+    font-family: var(--f-sans);
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .m-chart {
+    width: 100%;
+    height: auto;
+    margin-top: 0.45rem;
+  }
+
+  .m-chart-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.35rem;
+    margin-top: 0.1rem;
+    font-family: var(--f-sans);
+    font-size: 0.64rem;
+    color: var(--dim);
+  }
+
+  .m-ai-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    min-width: 0;
+    padding: 1rem 1.05rem 0.95rem;
+    border-radius: 3px;
+    background:
+      radial-gradient(90% 90% at 100% 0%, rgba(169, 187, 174, 0.16), transparent 62%),
+      var(--pine);
+    color: var(--on-dark);
+  }
+
+  .m-ai-head {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-family: var(--f-sans);
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .m-ai-mark {
+    font-family: var(--f-serif);
+    font-size: 0.95rem;
+    line-height: 0.7;
+  }
+
+  .m-ai-text {
+    flex: 1;
+    font-family: var(--f-serif);
+    font-weight: 380;
+    font-size: 1.04rem;
+    line-height: 1.42;
+    letter-spacing: -0.005em;
+    color: var(--on-dark);
+  }
+
+  .m-ai-foot {
+    font-family: var(--f-sans);
+    font-size: 0.62rem;
+    line-height: 1.45;
+    color: rgba(239, 234, 224, 0.56);
+  }
+
+  @media (min-width: 1200px) {
+    .metrics-window {
+      grid-template-columns: 10.5rem minmax(0, 1fr);
+    }
+
+    .m-side {
+      display: flex;
+    }
+  }
+
+  @container (min-width: 760px) {
+    .m-panels {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.8fr);
+    }
+  }
+
+  @container (max-width: 560px) {
+    .m-main {
+      gap: 0.75rem;
+      padding: 0.85rem;
+      min-height: 0;
+    }
+
+    .m-kpis {
+      gap: 0.7rem;
+      padding: 0.8rem 0;
+    }
+
+    .m-kpi + .m-kpi {
+      padding-left: 0.7rem;
+    }
+
+    .m-kpi-value {
+      font-size: 1.35rem;
+    }
+
+    .m-kpi-label {
+      font-size: 0.5rem;
+      letter-spacing: 0.08em;
+    }
+
+    .m-kpi-note {
+      font-size: 0.62rem;
+    }
+
+    .m-title {
+      font-size: 1.35rem;
+    }
+  }
+
+  /* ---------- Case notes ---------- */
+
+  .case-notes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem 4rem;
+    margin-top: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .case-note {
+    max-width: 46ch;
+  }
+
+  .case-note + .case-note {
+    max-width: 53ch;
+  }
+
+  .note-label {
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  .case-note p {
+    margin-top: 0.95rem;
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+
+  .detail-list {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 1.1rem;
+    padding-top: 1.05rem;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .detail-list li {
+    display: grid;
+    grid-template-columns: 0.5rem minmax(0, 1fr);
+    gap: 0.65rem;
+    align-items: baseline;
+    font-size: 0.87rem;
+    line-height: 1.58;
+    color: var(--ink-soft);
+  }
+
+  .detail-mark {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--pine);
+    transform: translateY(-2px);
+  }
+
+  .case-note .case-close {
+    margin-top: 1.25rem;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 0.97rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .case-close .text-link {
+    font-family: var(--f-sans);
+    font-style: normal;
+    font-size: 0.82rem;
+    font-weight: 550;
+  }
+
+  @media (min-width: 900px) {
+    .case-head {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      align-items: end;
+    }
+
+    .case-meta {
+      justify-self: end;
+      width: 100%;
+      max-width: 22rem;
+    }
+
+    .case-notes {
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    }
+  }
+</style>

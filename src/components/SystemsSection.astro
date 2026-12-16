@@ -1,0 +1,45 @@
+---
+import SectionIntro from './SectionIntro.astro';
+import MockfishStudy from './MockfishStudy.astro';
+import OrionStudy from './OrionStudy.astro';
+import TorrentialStudy from './TorrentialStudy.astro';
+---
+
+<section class="systems surface-dark" id="systems" data-surface="dark" aria-labelledby="systems-title">
+  <div class="wrap">
+    <SectionIntro index="02" label="Systems" id="systems-title">
+      Built from <br />scratch.
+      <p slot="aside">
+        When I want to understand a system, I build one. No frameworks where they'd hide the
+        interesting parts — just the algorithm, the protocol, and the edge cases.
+      </p>
+    </SectionIntro>
+
+    <div class="study-slot">
+      <MockfishStudy />
+    </div>
+    <div class="study-slot">
+      <OrionStudy />
+    </div>
+    <div class="study-slot">
+      <TorrentialStudy />
+    </div>
+  </div>
+</section>
+
+<style>
+  .systems {
+    position: relative;
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+    overflow: clip;
+    background:
+      radial-gradient(70% 48% at 84% 0%, rgba(64, 100, 85, 0.2), transparent 62%),
+      var(--dark);
+  }
+
+  .study-slot + .study-slot {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: clamp(3rem, 6vw, 5rem);
+    border-top: 1px solid var(--dark-line);
+  }
+</style>

@@ -32,149 +32,172 @@ const formatDate = (date: Date) =>
 
 <BaseLayout title={`${post.data.title} — ${profile.name}`} description={post.data.description}>
   <article class="note-article">
-    <div class="wrap note-shell">
-      <a href="/writing" class="back-link mono">← All notes</a>
+    <header class="note-head">
+      <div class="wrap">
+        <a href="/writing" class="link-arrow back-link">← All writing</a>
 
-      <header class="note-head">
-        <div class="note-meta mono">
+        <div class="note-meta">
           <span>{formatDate(post.data.date)}</span>
           <span class="meta-topic">{post.data.topic}</span>
           <span>{post.data.readingTime}</span>
+          <span>Interactive note</span>
         </div>
-        <h1 class="note-title serif">{post.data.title}</h1>
+
+        <h1 class="note-title">{post.data.title}</h1>
         <p class="note-desc">{post.data.description}</p>
-      </header>
-
-      <div class="prose note-prose">
-        <Content />
       </div>
+    </header>
 
-      <nav class="note-nav" aria-label="Adjacent notes">
-        <div>
-          {
-            prevPost && (
-              <a href={`/writing/${prevPost.id}`} class="adj-link">
-                <span class="adj-label mono">← Earlier note</span>
-                <span class="adj-title serif">{prevPost.data.title}</span>
-              </a>
-            )
-          }
+    <div class="note-body">
+      <div class="wrap note-shell">
+        <div class="prose">
+          <Content />
         </div>
-        <div class="adj-right">
-          {
-            nextPost && (
-              <a href={`/writing/${nextPost.id}`} class="adj-link">
-                <span class="adj-label mono">Newer note →</span>
-                <span class="adj-title serif">{nextPost.data.title}</span>
-              </a>
-            )
-          }
-        </div>
-      </nav>
+
+        <nav class="note-nav" aria-label="Adjacent notes">
+          <div>
+            {
+              prevPost && (
+                <a href={`/writing/${prevPost.id}`} class="adj-link">
+                  <span class="adj-label">← Earlier note</span>
+                  <span class="adj-title">{prevPost.data.title}</span>
+                </a>
+              )
+            }
+          </div>
+          <div class="adj-right">
+            {
+              nextPost && (
+                <a href={`/writing/${nextPost.id}`} class="adj-link adj-link--right">
+                  <span class="adj-label">Newer note →</span>
+                  <span class="adj-title">{nextPost.data.title}</span>
+                </a>
+              )
+            }
+          </div>
+        </nav>
+      </div>
     </div>
   </article>
 </BaseLayout>
 
 <style>
-  .note-article {
-    padding-block: clamp(2.25rem, 5vw, 4rem) clamp(4rem, 8vw, 6.5rem);
-  }
-
-  .note-shell {
-    max-width: 52rem;
+  .note-head {
+    padding-block: clamp(2rem, 4vw, 3.25rem) clamp(2rem, 4.5vw, 3.5rem);
   }
 
   .back-link {
-    display: inline-block;
-    font-size: 0.62rem;
-    color: var(--ink-2);
-    margin-bottom: 2.25rem;
-    border-bottom: 1px solid var(--rule-strong);
-    padding-bottom: 0.2rem;
-    transition: color 140ms ease, border-color 140ms ease;
-  }
-
-  .back-link:hover {
-    color: var(--cobalt);
-    border-color: var(--cobalt);
-  }
-
-  .note-head {
-    padding-bottom: 2rem;
-    border-bottom: 1px solid var(--ink);
+    font-size: 0.8rem;
   }
 
   .note-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.5rem 1.4rem;
-    font-size: 0.6rem;
-    color: var(--ink-3);
+    gap: 0.4rem 1.25rem;
+    margin-top: 2.25rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--f-sans);
+    font-size: 0.65rem;
+    font-weight: 550;
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--dim);
   }
 
   .meta-topic {
-    color: var(--cobalt);
-    font-weight: 500;
+    color: var(--pine);
+    font-weight: 650;
   }
 
   .note-title {
-    margin-top: 1.15rem;
-    font-size: clamp(2.3rem, 1.8rem + 2.6vw, 3.9rem);
-    line-height: 0.98;
-    letter-spacing: -0.018em;
+    max-width: 19ch;
+    margin-top: 1.25rem;
+    font-family: var(--f-serif);
+    font-weight: 420;
+    font-size: clamp(2.5rem, 5.2vw, 4.6rem);
+    line-height: 0.99;
+    letter-spacing: -0.035em;
+    color: var(--ink);
     text-wrap: balance;
   }
 
   .note-desc {
-    margin-top: 1.1rem;
-    max-width: 58ch;
+    max-width: 56ch;
+    margin-top: 1.25rem;
     font-size: 1.02rem;
-    line-height: 1.62;
-    color: var(--ink-2);
+    line-height: 1.68;
+    color: var(--ink-soft);
   }
 
-  .note-prose {
-    margin-top: 2.25rem;
+  .note-body {
+    padding-bottom: clamp(4rem, 7vw, 6rem);
+  }
+
+  .note-body :global(.prose) {
+    padding-top: clamp(1.75rem, 3.5vw, 2.75rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .note-shell {
+    max-width: 46rem;
   }
 
   .note-nav {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    gap: 1.5rem;
-    margin-top: 4rem;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--ink);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1px;
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    border-block: 1px solid var(--line);
+    background: var(--line);
+  }
+
+  .note-nav > div {
+    background: var(--paper);
+  }
+
+  .adj-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.15rem 0.85rem;
+    transition: background-color 200ms ease;
+  }
+
+  .adj-link:hover {
+    background: var(--paper-bright);
   }
 
   .adj-right {
     text-align: right;
   }
 
-  .adj-link {
-    display: inline-flex;
-    flex-direction: column;
-    gap: 0.4rem;
-  }
-
   .adj-label {
-    font-size: 0.56rem;
-    color: var(--ink-3);
+    font-family: var(--f-sans);
+    font-size: 0.64rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
   }
 
   .adj-title {
-    font-size: 1.32rem;
-    line-height: 1.05;
+    font-family: var(--f-serif);
+    font-size: clamp(1.2rem, 2vw, 1.45rem);
+    line-height: 1.18;
+    letter-spacing: -0.015em;
     color: var(--ink);
-    transition: color 140ms ease;
+    transition: color 180ms ease;
   }
 
   .adj-link:hover .adj-title {
-    color: var(--cobalt);
+    color: var(--pine);
   }
 
-  @media (max-width: 36rem) {
-    .adj-right {
-      text-align: left;
+  @media (min-width: 700px) {
+    .note-nav {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
 </style>

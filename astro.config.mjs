@@ -7,6 +7,7 @@ import rehypeKatex from 'rehype-katex';
 export default defineConfig({
   site: 'https://jaredgrxss.com',
   output: 'static',
+  devToolbar: { enabled: false },
   integrations: [mdx()],
   markdown: {
     processor: unified({

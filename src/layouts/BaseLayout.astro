@@ -1,18 +1,15 @@
 ---
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource/instrument-serif/400.css';
-import '@fontsource/instrument-serif/400-italic.css';
+import '@fontsource-variable/newsreader/opsz.css';
+import '@fontsource-variable/newsreader/opsz-italic.css';
 import '@fontsource-variable/instrument-sans/wght.css';
 import '@fontsource-variable/instrument-sans/wght-italic.css';
 import '@fontsource/ibm-plex-mono/400.css';
 import '@fontsource/ibm-plex-mono/500.css';
-import '@fontsource/ibm-plex-mono/600.css';
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import CommandPalette from '../components/CommandPalette.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { profile } from '../data/jared';
 
 interface Props {
@@ -22,6 +19,7 @@ interface Props {
 
 const { title = profile.title, description = profile.description } = Astro.props;
 const canonical = new URL(Astro.url.pathname, profile.url);
+const socialImage = new URL('/og.png', profile.url).toString();
 ---
 
 <!doctype html>
@@ -32,7 +30,7 @@ const canonical = new URL(Astro.url.pathname, profile.url);
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#efebe1" />
+    <meta name="theme-color" content="#f3f0e8" />
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={`${profile.name} — Notes`} href="/rss.xml" />
@@ -40,42 +38,29 @@ const canonical = new URL(Astro.url.pathname, profile.url);
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Jared Gross — Software engineer and product builder." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content={socialImage} />
     <script is:inline>
       document.documentElement.classList.add('js');
     </script>
   </head>
-  <body>
-    <div class="scroll-progress" aria-hidden="true"><span data-progress></span></div>
+  <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
-    <Header />
+
+    <SiteHeader />
+
     <main id="main">
       <slot />
     </main>
-    <Footer />
-    <CommandPalette />
+
+    <SiteFooter />
+
     <script>
-      import '../scripts/delight';
+      import '../scripts/site';
     </script>
   </body>
 </html>
-
-<style>
-  .scroll-progress {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    z-index: 90;
-    pointer-events: none;
-  }
-
-  .scroll-progress span {
-    display: block;
-    height: 100%;
-    background: var(--cobalt);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-  }
-</style>

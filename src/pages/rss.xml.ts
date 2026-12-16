@@ -9,7 +9,7 @@ export async function GET(context: APIContext) {
 
   return rss({
     title: `${profile.name} — Notes`,
-    description: 'Notes on distributed systems, quant infrastructure, and engineering craft by Jared Gross.',
+    description: 'Notes on systems, products, distributed computing, and engineering craft by Jared Gross.',
     site: context.site ?? profile.url,
     items: posts.map((post) => ({
       title: post.data.title,

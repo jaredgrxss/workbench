@@ -1,284 +1,402 @@
 ---
 import { getCollection } from 'astro:content';
-import { substackEssays } from '../data/writing';
+import SectionIntro from './SectionIntro.astro';
 import { profile } from '../data/jared';
+import { substackEssays } from '../data/writing';
 
-const localNotes = (await getCollection('writing', ({ data }) => !data.draft)).sort(
+const posts = (await getCollection('writing', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
 );
 
-const recentEssays = substackEssays.slice(0, 6);
+const featuredTitles = [
+  'Writing a Chess Engine in Go',
+  'A Technical Journey into Solo SaaS',
+  'One Week, One Discord Bot',
+  'Ruby and Rails — The First 6 Months',
+  'Attention Protection',
+  'Insatiable Curiosity',
+];
+
+const featuredEssays = featuredTitles.flatMap((title) => {
+  const essay = substackEssays.find((entry) => entry.title === title);
+  return essay ? [essay] : [];
+});
 
 const formatDate = (date: Date) =>
-  date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
+  date.toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 ---
 
-<section class="section writing" id="writing" aria-labelledby="writing-title">
+<section class="writing" id="writing" aria-labelledby="writing-title">
   <div class="wrap">
-    <div class="section-rule" data-reveal><span>04 / Writing</span></div>
+    <SectionIntro index="05" label="Writing" id="writing-title">
+      Notes on <br />the work.
+      <p slot="aside">
+        I write occasionally about systems, building alone, and getting better. Thirteen essays
+        are on Substack; two interactive notes live here, with diagrams and math you can play with.
+      </p>
+    </SectionIntro>
 
-    <div class="writing-head">
-      <h2 class="section-title" id="writing-title" data-reveal>
-        Notes from <em><span class="title-accent">the workbench.</span></em>
-      </h2>
-      <div class="writing-side" data-reveal>
-        <p class="section-lede">
-          Long-form notes on distributed systems, quant infrastructure, and craft — with live
-          math and embedded demos. Plus a broader archive on Substack.
-        </p>
-        <a href="/writing" class="btn btn--ghost writing-all">
-          All notes <span class="btn-arrow" aria-hidden="true">→</span>
-        </a>
-      </div>
-    </div>
-
-    <div class="note-cards">
+    <div class="notes-grid">
       {
-        localNotes.map((note, index) => (
-          <a href={`/writing/${note.id}`} class="note-card" data-reveal>
-            <span class="note-num mono">{String(index + 1).padStart(2, '0')}</span>
-            <span class="note-card-body">
-              <span class="note-meta mono">
-                <span>{note.data.topic}</span>
-                <span>{formatDate(note.data.date)}</span>
-                <span>{note.data.readingTime}</span>
-              </span>
-              <span class="note-title serif">{note.data.title}</span>
-              <span class="note-desc">{note.data.description}</span>
-            </span>
-            <span class="note-arrow" aria-hidden="true">→</span>
-          </a>
-        ))
+        posts.map((post) => {
+          const isCurve = post.id === 'tail-latency-and-littles-law';
+          return (
+            <a href={`/writing/${post.id}`} class="note-feature" data-reveal>
+              <div class="note-art" aria-hidden="true">
+                {isCurve ? (
+                  <svg viewBox="0 0 480 230" fill="none">
+                    <g stroke="rgba(21,22,17,0.11)" stroke-width="1">
+                      <line x1="44" y1="42" x2="452" y2="42" stroke-dasharray="3 6" />
+                      <line x1="44" y1="92" x2="452" y2="92" stroke-dasharray="3 6" />
+                      <line x1="44" y1="142" x2="452" y2="142" stroke-dasharray="3 6" />
+                      <line x1="44" y1="30" x2="44" y2="182" stroke="rgba(21,22,17,0.24)" />
+                      <line x1="44" y1="182" x2="452" y2="182" stroke="rgba(21,22,17,0.24)" />
+                    </g>
+                    <path
+                      d="M44 180 C 170 178, 286 172, 345 152 C 388 137, 424 92, 448 24 L 448 182 L 44 182 Z"
+                      fill="rgba(30,70,57,0.1)"
+                    />
+                    <path
+                      d="M44 180 C 170 178, 286 172, 345 152 C 388 137, 424 92, 448 24"
+                      stroke="#1e4639"
+                      stroke-width="2.2"
+                      stroke-linecap="round"
+                    />
+                    <line x1="345" y1="152" x2="345" y2="182" stroke="#b9653b" stroke-width="1.2" stroke-dasharray="3 4" />
+                    <circle cx="345" cy="152" r="4.5" fill="#b9653b"></circle>
+                    <text x="345" y="203" text-anchor="middle" fill="#1e4639" font-family="Instrument Sans, sans-serif" font-size="11" font-weight="600">ρ = 0.75</text>
+                    <text x="448" y="203" text-anchor="end" fill="#6c6a5f" font-family="Instrument Sans, sans-serif" font-size="10">ρ → 1</text>
+                    <text x="54" y="34" fill="#6c6a5f" font-family="Instrument Sans, sans-serif" font-size="10">Latency multiplier · E[W]</text>
+                    <text x="34" y="182" text-anchor="end" fill="#6c6a5f" font-family="Instrument Sans, sans-serif" font-size="10">1×</text>
+                    <text x="34" y="96" text-anchor="end" fill="#6c6a5f" font-family="Instrument Sans, sans-serif" font-size="10">10×</text>
+                  </svg>
+                ) : (
+                  <svg viewBox="0 0 480 230" fill="none">
+                    <line x1="300" y1="24" x2="300" y2="196" stroke="#b9653b" stroke-width="1.2" stroke-dasharray="4 5" />
+                    <g stroke="rgba(30,70,57,0.4)" stroke-width="1.1">
+                      <line x1="96" y1="112" x2="160" y2="70" />
+                      <line x1="96" y1="112" x2="160" y2="152" />
+                      <line x1="96" y1="112" x2="226" y2="112" />
+                      <line x1="160" y1="70" x2="226" y2="112" />
+                      <line x1="160" y1="152" x2="226" y2="112" />
+                    </g>
+                    <g stroke="rgba(21,22,17,0.22)" stroke-width="1">
+                      <line x1="348" y1="84" x2="412" y2="124" />
+                      <line x1="348" y1="84" x2="412" y2="54" />
+                    </g>
+                    <circle cx="96" cy="112" r="17" fill="#1e4639"></circle>
+                    <circle cx="96" cy="112" r="23" stroke="rgba(30,70,57,0.24)" stroke-width="1.2"></circle>
+                    <circle cx="160" cy="70" r="7.5" fill="#e8e3d7" stroke="#1e4639" stroke-width="1.6"></circle>
+                    <circle cx="160" cy="152" r="7.5" fill="#e8e3d7" stroke="#1e4639" stroke-width="1.6"></circle>
+                    <circle cx="226" cy="112" r="7.5" fill="#e8e3d7" stroke="#1e4639" stroke-width="1.6"></circle>
+                    <circle cx="348" cy="84" r="7.5" fill="#e8e3d7" stroke="#b9653b" stroke-width="1.6"></circle>
+                    <circle cx="348" cy="144" r="7.5" fill="#e8e3d7" stroke="#b9653b" stroke-width="1.6"></circle>
+                    <circle cx="412" cy="124" r="7" fill="#e8e3d7" stroke="#b9653b" stroke-width="1.5" stroke-dasharray="2.5 2.5"></circle>
+                    <circle cx="412" cy="54" r="7" fill="#e8e3d7" stroke="#b9653b" stroke-width="1.5" stroke-dasharray="2.5 2.5"></circle>
+                    <text x="96" y="116" text-anchor="middle" fill="#f3f0e8" font-family="Instrument Sans, sans-serif" font-size="10" font-weight="600">L</text>
+                    <text x="96" y="158" text-anchor="middle" fill="#1e4639" font-family="Instrument Sans, sans-serif" font-size="10" font-weight="600">MAJORITY · commits</text>
+                    <text x="348" y="180" text-anchor="middle" fill="#b9653b" font-family="Instrument Sans, sans-serif" font-size="10" font-weight="600">MINORITY · stalls</text>
+                    <text x="96" y="36" text-anchor="middle" fill="#6c6a5f" font-family="Instrument Sans, sans-serif" font-size="10">2Q &gt; N</text>
+                  </svg>
+                )}
+              </div>
+
+              <div class="note-meta">
+                <span class="note-kind">Interactive note</span>
+                <span>{post.data.topic}</span>
+                <span>{post.data.readingTime}</span>
+                <span>{formatDate(post.data.date)}</span>
+              </div>
+
+              <h3 class="note-title">{post.data.title}</h3>
+              <p class="note-desc">{post.data.description}</p>
+              <span class="note-cta">Read the note <span aria-hidden="true">→</span></span>
+            </a>
+          );
+        })
       }
     </div>
 
-    <div class="substack" data-reveal>
-      <div class="substack-head">
-        <span class="mono">From the Substack archive · {substackEssays.length} essays</span>
-        <a
-          href={profile.links.substack}
-          target="_blank"
-          rel="noreferrer"
-          class="mono substack-link"
-        >
-          jaredblogs.substack.com ↗
-        </a>
+    <div class="essays" data-reveal>
+      <div class="essays-head">
+        <h3 class="essays-title">From Substack</h3>
+        <span class="essays-sub">Essays on engineering, building, and craft</span>
       </div>
-      <ul class="sub-list">
+
+      <ul class="essay-list">
         {
-          recentEssays.map((essay) => (
+          featuredEssays.map((essay, index) => (
             <li>
-              <a href={essay.url} target="_blank" rel="noreferrer" class="sub-row">
-                <span class="sub-date mono">{essay.date}</span>
-                <span class="sub-title">{essay.title}</span>
-                <span class="sub-topic mono">{essay.topic}</span>
-                <span class="sub-arrow" aria-hidden="true">↗</span>
+              <a href={essay.url} target="_blank" rel="noreferrer" class="essay-row">
+                <span class="essay-index">{String(index + 1).padStart(2, '0')}</span>
+                <span class="essay-main">
+                  <span class="essay-meta">
+                    <span>{essay.date}</span>
+                    <span class="essay-topic">{essay.topic}</span>
+                  </span>
+                  <span class="essay-title">{essay.title}</span>
+                  <span class="essay-desc">{essay.summary}</span>
+                </span>
+                <span class="essay-arrow" aria-hidden="true">↗</span>
               </a>
             </li>
           ))
         }
       </ul>
+
+      <div class="essays-actions">
+        <a href="/writing" class="link-arrow">Browse all writing <span aria-hidden="true">→</span></a>
+        <a href={profile.links.substack} target="_blank" rel="noreferrer" class="link-arrow">
+          Substack archive <span aria-hidden="true">↗</span>
+        </a>
+      </div>
     </div>
   </div>
 </section>
 
 <style>
-  .writing-head {
+  .writing {
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+  }
+
+  .notes-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-    align-items: end;
-    margin-top: 1.5rem;
-    margin-bottom: clamp(2rem, 4vw, 3.25rem);
+    gap: 2.5rem 2.25rem;
   }
 
-  .writing-side {
-    display: grid;
-    gap: 1.15rem;
-    justify-items: start;
-  }
-
-  .note-cards {
-    display: grid;
-    border-top: 1px solid var(--ink);
-  }
-
-  .note-card {
-    display: grid;
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
-    gap: 0.85rem;
-    align-items: start;
-    padding: 1.35rem 0.4rem 1.45rem 0;
-    border-bottom: 1px solid var(--rule);
-    transition:
-      background-color 200ms ease,
-      color 200ms ease,
-      padding 240ms var(--ease-out);
-  }
-
-  .note-num {
-    padding-top: 0.25rem;
-    font-size: 0.58rem;
-    color: var(--ink-3);
-  }
-
-  .note-card-body {
-    display: grid;
-    gap: 0.5rem;
+  .note-feature {
+    display: flex;
+    flex-direction: column;
     min-width: 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .note-art {
+    padding: 0.9rem 1rem 0.6rem;
+    border-radius: 4px;
+    background: #e9e3d7;
+    transition: background-color 260ms ease;
+  }
+
+  .note-art svg {
+    width: 100%;
+    height: auto;
+  }
+
+  .note-feature:hover .note-art,
+  .note-feature:focus-visible .note-art {
+    background: #e2dbcc;
   }
 
   .note-meta {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.35rem 1rem;
-    font-size: 0.56rem;
-    color: var(--ink-3);
+    gap: 0.35rem 0.85rem;
+    margin-top: 1.05rem;
+    font-family: var(--f-sans);
+    font-size: 0.64rem;
+    font-weight: 550;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--dim);
   }
 
-  .note-meta span:first-child {
-    color: var(--cobalt);
+  .note-kind {
+    color: var(--pine);
+    font-weight: 650;
   }
 
   .note-title {
-    font-size: clamp(1.55rem, 1.25rem + 1.35vw, 2.35rem);
-    line-height: 1.02;
-    letter-spacing: -0.012em;
-    text-wrap: balance;
+    margin-top: 0.65rem;
+    font-family: var(--f-serif);
+    font-weight: 460;
+    font-size: clamp(1.55rem, 2.5vw, 2rem);
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+    transition: color 180ms ease;
+  }
+
+  .note-feature:hover .note-title {
+    color: var(--pine);
   }
 
   .note-desc {
-    max-width: 62ch;
+    margin-top: 0.6rem;
+    max-width: 54ch;
     font-size: 0.9rem;
-    line-height: 1.55;
-    color: var(--ink-2);
+    line-height: 1.65;
+    color: var(--ink-soft);
   }
 
-  .note-arrow {
-    padding-top: 0.2rem;
-    font-size: 1.35rem;
-    line-height: 1;
-    color: var(--ink-3);
-    transition:
-      transform 240ms var(--ease-out),
-      color 180ms ease;
+  .note-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.9rem;
+    font-family: var(--f-sans);
+    font-size: 0.8rem;
+    font-weight: 550;
+    color: var(--pine);
   }
 
-  .note-card:hover {
-    background: var(--ink);
-    color: var(--paper-bright);
-    padding-left: 0.85rem;
-    padding-right: 0.85rem;
+  .note-cta span {
+    display: inline-block;
+    transition: transform 280ms var(--ease);
   }
 
-  .note-card:hover .note-num,
-  .note-card:hover .note-meta,
-  .note-card:hover .note-desc {
-    color: rgba(248, 245, 238, 0.68);
+  .note-feature:hover .note-cta span {
+    transform: translateX(4px);
   }
 
-  .note-card:hover .note-meta span:first-child {
-    color: #9aa6ff;
+  /* ---------- Substack list ---------- */
+
+  .essays {
+    margin-top: clamp(3.25rem, 6vw, 5rem);
   }
 
-  .note-card:hover .note-arrow {
-    color: var(--paper-bright);
-    transform: translateX(5px);
-  }
-
-  .substack {
-    margin-top: clamp(2.25rem, 4vw, 3.25rem);
-  }
-
-  .substack-head {
+  .essays-head {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    padding-bottom: 0.7rem;
+    gap: 0.5rem 2rem;
+    padding-bottom: 0.95rem;
     border-bottom: 1px solid var(--ink);
-    font-size: 0.6rem;
-    color: var(--ink-3);
   }
 
-  .substack-link {
-    font-size: 0.6rem;
-    color: var(--ink-2);
-    border-bottom: 1px solid var(--rule-strong);
-    padding-bottom: 0.12rem;
-    transition: color 140ms ease, border-color 140ms ease;
+  .essays-title {
+    font-family: var(--f-serif);
+    font-weight: 440;
+    font-size: clamp(1.75rem, 2.8vw, 2.3rem);
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--ink);
   }
 
-  .substack-link:hover {
-    color: var(--cobalt);
-    border-color: var(--cobalt);
-  }
-
-  .sub-row {
-    display: grid;
-    grid-template-columns: 5.2rem minmax(0, 1fr) auto;
-    gap: 0.35rem 1rem;
-    align-items: baseline;
-    padding-block: 0.8rem;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .sub-date {
-    font-size: 0.56rem;
-    color: var(--ink-3);
-  }
-
-  .sub-title {
+  .essays-sub {
+    font-family: var(--f-serif);
+    font-style: italic;
     font-size: 0.95rem;
-    font-weight: 500;
-    line-height: 1.35;
-    transition: color 150ms ease;
+    color: var(--muted);
   }
 
-  .sub-topic {
-    font-size: 0.5rem;
-    color: var(--cobalt);
+  .essay-list li {
+    border-bottom: 1px solid var(--line);
   }
 
-  .sub-arrow {
-    display: none;
-    color: var(--ink-3);
-    font-size: 0.85rem;
+  .essay-row {
+    display: grid;
+    grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+    gap: 0.5rem 1rem;
+    align-items: start;
+    padding: 1.15rem 0.15rem;
+    transition:
+      background-color 200ms ease,
+      padding 260ms var(--ease);
   }
 
-  .sub-row:hover .sub-title {
-    color: var(--cobalt);
+  .essay-row:hover,
+  .essay-row:focus-visible {
+    padding-inline: 0.65rem;
+    background: var(--paper-bright);
   }
 
-  @media (min-width: 760px) {
-    .writing-head {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-      gap: 3rem;
-    }
+  .essay-index {
+    padding-top: 0.28rem;
+    font-family: var(--f-sans);
+    font-size: 0.64rem;
+    font-weight: 550;
+    letter-spacing: 0.06em;
+    color: var(--dim);
+  }
 
-    .note-card {
-      grid-template-columns: 2.4rem minmax(0, 1fr) 2.5rem;
-      gap: 1rem;
-      padding-block: 1.65rem 1.75rem;
-    }
+  .essay-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.32rem;
+    min-width: 0;
+  }
 
-    .note-arrow {
-      font-size: 1.6rem;
-    }
+  .essay-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+    font-family: var(--f-sans);
+    font-size: 0.63rem;
+    font-weight: 550;
+    letter-spacing: 0.08em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
 
-    .sub-row {
-      grid-template-columns: 6rem minmax(0, 1fr) 5.5rem 1.1rem;
-      gap: 1.25rem;
-    }
+  .essay-topic {
+    color: var(--pine);
+    font-weight: 650;
+  }
 
-    .sub-arrow {
-      display: inline;
-      justify-self: end;
-    }
+  .essay-title {
+    font-family: var(--f-serif);
+    font-weight: 450;
+    font-size: clamp(1.2rem, 1.9vw, 1.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    transition: color 180ms ease;
+  }
 
-    .sub-topic {
-      text-align: right;
+  .essay-row:hover .essay-title {
+    color: var(--pine);
+  }
+
+  .essay-desc {
+    max-width: 68ch;
+    font-size: 0.87rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .essay-arrow {
+    padding-top: 0.15rem;
+    font-family: var(--f-sans);
+    font-size: 0.9rem;
+    color: var(--dim);
+    transition:
+      transform 240ms var(--ease),
+      color 180ms ease;
+  }
+
+  .essay-row:hover .essay-arrow {
+    color: var(--pine);
+    transform: translate(2px, -2px);
+  }
+
+  .essays-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.85rem 2rem;
+    margin-top: 1.65rem;
+  }
+
+  @media (min-width: 860px) {
+    .notes-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 560px) {
+    .essay-row {
+      grid-template-columns: 1.8rem minmax(0, 1fr) auto;
+      gap: 0.4rem 0.7rem;
     }
   }
 </style>

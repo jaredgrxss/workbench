@@ -1,0 +1,521 @@
+---
+import SectionIntro from './SectionIntro.astro';
+import contributions from '../data/contributions.json';
+
+const summaryYears = contributions.years.map((year) => ({
+  year: year.year,
+  total: year.total,
+  private: year.private,
+  activeDays: year.activeDays,
+  longestStreak: year.longestStreak,
+  maxDay: year.maxDay,
+  maxDayDate: year.maxDayDate,
+}));
+
+const orderedYears = [...summaryYears].reverse();
+const maxYearTotal = Math.max(...summaryYears.map((year) => year.total));
+const latest = summaryYears[summaryYears.length - 1];
+const statsForScript = JSON.stringify({ years: summaryYears }).replace(/</g, '\\u003c');
+
+const heatYears = contributions.years.map((year) => {
+  const startDay = new Date(`${year.days[0].date}T00:00:00Z`).getUTCDay();
+  const cells = year.days.map((day, index) => {
+    const date = new Date(`${day.date}T12:00:00Z`);
+    const weekday = date.getUTCDay();
+    const column = Math.floor((index + startDay) / 7);
+    return {
+      date: day.date,
+      count: day.count,
+      level: day.level,
+      column,
+      row: weekday,
+    };
+  });
+  return { year: year.year, total: year.total, cells };
+});
+
+const summaryText = (year: (typeof summaryYears)[number]) =>
+  `${year.year} — ${year.total.toLocaleString('en-US')} contributions across ${year.activeDays} active days, a ${year.longestStreak}-day streak, and ${year.private.toLocaleString('en-US')} in private repositories.`;
+---
+
+<section class="activity" id="activity" aria-labelledby="activity-title">
+  <div class="wrap">
+    <SectionIntro index="04" label="Activity" id="activity-title">
+      A record of <br />the work.
+      <p slot="aside">
+        GitHub only shows the part you make public. Since 2023 I've made 1,703 contributions —
+        1,365 of them in private repositories: product builds, client work, and a lot of evenings.
+        Here's the shape of it.
+      </p>
+    </SectionIntro>
+
+    <div class="activity-body">
+      <div class="activity-rail" data-reveal>
+        <div class="year-ledger" role="group" aria-label="Select a year">
+          {
+            orderedYears.map((year) => (
+              <button
+                type="button"
+                class:list={['year-row', { 'is-active': year.year === latest.year }]}
+                data-heat-tab={year.year}
+                aria-pressed={year.year === latest.year ? 'true' : 'false'}
+              >
+                <span class="year-name">{year.year}</span>
+                <span class="year-bar" aria-hidden="true">
+                  <i style={`width:${Math.max(3, (year.total / maxYearTotal) * 100).toFixed(1)}%`}></i>
+                </span>
+                <span class="year-total">{year.total.toLocaleString('en-US')}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <p class="year-detail" data-heat-detail aria-live="polite">
+          {summaryText(latest)}
+        </p>
+
+        <p class="activity-totals">
+          <span><strong>1,703</strong> contributions since 2023</span>
+          <span><strong>1,365</strong> in private repositories</span>
+          <span><strong>188</strong> active days in 2026</span>
+        </p>
+
+        <a
+          href="https://github.com/jaredgrxss"
+          target="_blank"
+          rel="noreferrer"
+          class="link-arrow activity-link"
+        >
+          github.com/jaredgrxss <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="heat-block" data-reveal>
+        <div
+          class="heatmap"
+          data-heatmap
+          data-selected-year={latest.year}
+          role="img"
+          aria-label="GitHub contribution heatmaps for 2023 through 2026. 2023: 12 contributions. 2024: 57. 2025: 253. 2026: 1,381."
+        >
+          {
+            heatYears.map((year) => (
+              <div class="heat-year" data-heat-year={year.year}>
+                <span class="heat-year-label">{year.year}</span>
+                <div class="heat-grid">
+                  {year.cells.map((cell) => (
+                    <span
+                      class={`heat-cell lvl-${cell.level}`}
+                      style={`grid-column:${cell.column + 1};grid-row:${cell.row + 1}`}
+                      data-heat-cell
+                      data-date={cell.date}
+                      data-heat-count={cell.count}
+                    ></span>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="heat-foot">
+          <div class="heat-legend">
+            <span>Less</span>
+            <i class="legend-cell lvl-0"></i>
+            <i class="legend-cell lvl-1"></i>
+            <i class="legend-cell lvl-2"></i>
+            <i class="legend-cell lvl-3"></i>
+            <i class="legend-cell lvl-4"></i>
+            <span>More</span>
+          </div>
+          <span class="heat-readout" data-heat-readout>Hover or tap a day to inspect</span>
+        </div>
+        <p class="heat-note">
+          Includes private-repository contributions as aggregates only. Selected year is
+          highlighted; use the year list to change it.
+          <span class="heat-swipe">Swipe the map sideways to see every week.</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="application/json" id="activity-stats" set:html={statsForScript} />
+
+<script>
+  interface ActivityYear {
+    year: number;
+    total: number;
+    private: number;
+    activeDays: number;
+    longestStreak: number;
+    maxDay: number;
+    maxDayDate: string;
+  }
+
+  function initActivity() {
+    const root = document.querySelector<HTMLElement>('#activity');
+    const heatmap = root?.querySelector<HTMLElement>('[data-heatmap]');
+    const statsEl = document.querySelector<HTMLScriptElement>('#activity-stats');
+    const readout = root?.querySelector<HTMLElement>('[data-heat-readout]');
+    if (!root || !heatmap || !statsEl) return;
+    const heatmapEl = heatmap;
+
+    let stats: ActivityYear[];
+    try {
+      stats = (JSON.parse(statsEl.textContent ?? '{}') as { years: ActivityYear[] }).years;
+    } catch {
+      return;
+    }
+    if (!stats.length) return;
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-heat-tab]'));
+    const detail = root.querySelector<HTMLElement>('[data-heat-detail]');
+    const defaultReadout = 'Hover or tap a day to inspect';
+
+    function summaryText(year: ActivityYear) {
+      return `${year.year} — ${year.total.toLocaleString('en-US')} contributions across ${year.activeDays} active days, a ${year.longestStreak}-day streak, and ${year.private.toLocaleString('en-US')} in private repositories.`;
+    }
+
+    function selectYear(yearNumber: number) {
+      const year = stats.find((entry) => entry.year === yearNumber);
+      if (!year) return;
+
+      for (const tab of tabs) {
+        const active = Number(tab.dataset.heatTab) === yearNumber;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-pressed', String(active));
+      }
+
+      heatmapEl.dataset.selectedYear = String(yearNumber);
+      if (detail) detail.textContent = summaryText(year);
+    }
+
+    for (const tab of tabs) {
+      tab.addEventListener('click', () => selectYear(Number(tab.dataset.heatTab)));
+      tab.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+        event.preventDefault();
+        const index = tabs.indexOf(tab);
+        const next = tabs[(index + (event.key === 'ArrowDown' ? 1 : -1) + tabs.length) % tabs.length];
+        if (!next) return;
+        next.focus();
+        selectYear(Number(next.dataset.heatTab));
+      });
+    }
+
+    const dateFormatter = new Intl.DateTimeFormat('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+
+    heatmapEl.addEventListener('pointermove', (event) => {
+      if (!readout) return;
+      const target = event.target as Element | null;
+      const cell = target?.closest<HTMLElement>('[data-heat-cell]');
+      if (!cell) {
+        readout.textContent = defaultReadout;
+        return;
+      }
+      const count = Number(cell.dataset.heatCount ?? 0);
+      const date = new Date(`${cell.dataset.date ?? ''}T12:00:00Z`);
+      readout.textContent = `${dateFormatter.format(date)} — ${count} contribution${count === 1 ? '' : 's'}`;
+    });
+
+    heatmapEl.addEventListener('pointerleave', () => {
+      if (readout) readout.textContent = defaultReadout;
+    });
+
+    const initial = Number(heatmapEl.dataset.selectedYear ?? 2026);
+    selectYear(initial);
+    // Ensure the initial detail includes streak/private data (server fallback matches).
+    const initialYear = stats.find((entry) => entry.year === initial);
+    if (detail && initialYear) detail.textContent = summaryText(initialYear);
+  }
+
+  initActivity();
+</script>
+
+<style>
+  .activity {
+    padding-block: clamp(4.5rem, 9vw, 8rem);
+    background: #ece7db;
+    border-block: 1px solid var(--line);
+  }
+
+  .activity-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.25rem 4rem;
+    align-items: start;
+  }
+
+  .activity-rail {
+    min-width: 0;
+  }
+
+  .year-ledger {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+
+  .year-row {
+    display: grid;
+    grid-template-columns: 3.4rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.78rem 0.1rem;
+    border-bottom: 1px solid var(--line-soft);
+    text-align: left;
+    transition: color 160ms ease;
+  }
+
+  .year-name {
+    font-family: var(--f-serif);
+    font-weight: 430;
+    font-size: 1.35rem;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    color: var(--muted);
+    transition: color 160ms ease;
+  }
+
+  .year-bar {
+    display: block;
+    height: 1.5px;
+    background: rgba(21, 22, 17, 0.08);
+    overflow: hidden;
+  }
+
+  .year-bar i {
+    display: block;
+    height: 100%;
+    background: rgba(30, 70, 57, 0.35);
+    transition:
+      background-color 220ms ease,
+      width 380ms var(--ease);
+  }
+
+  .year-total {
+    font-family: var(--f-sans);
+    font-size: 0.78rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+    transition: color 160ms ease;
+  }
+
+  .year-row:hover .year-name {
+    color: var(--ink);
+  }
+
+  .year-row.is-active .year-name {
+    color: var(--ink);
+    font-weight: 480;
+  }
+
+  .year-row.is-active .year-bar i {
+    background: var(--pine);
+  }
+
+  .year-row.is-active .year-total {
+    color: var(--pine);
+    font-weight: 600;
+  }
+
+  .year-detail {
+    min-height: 3.4em;
+    margin-top: 1rem;
+    font-family: var(--f-serif);
+    font-size: 1.04rem;
+    line-height: 1.55;
+    letter-spacing: -0.005em;
+    color: var(--ink-soft);
+  }
+
+  .activity-totals {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 1.35rem;
+    padding-top: 1.05rem;
+    border-top: 1px solid var(--line);
+    font-family: var(--f-sans);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .activity-totals strong {
+    font-family: var(--f-serif);
+    font-weight: 500;
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  .activity-link {
+    margin-top: 1.4rem;
+    font-size: 0.8rem;
+  }
+
+  /* ---------- Heatmap ---------- */
+
+  .heat-block {
+    min-width: 0;
+  }
+
+  .heatmap {
+    display: grid;
+    gap: 0.8rem;
+    overflow-x: auto;
+    padding-bottom: 0.35rem;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(21, 22, 17, 0.2) transparent;
+  }
+
+  .heat-year {
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+    gap: 0.55rem;
+    align-items: start;
+    min-width: 42rem;
+    transition: opacity 240ms ease;
+  }
+
+  .heat-year-label {
+    padding-top: 0.15rem;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 0.88rem;
+    line-height: 1.1;
+    color: var(--muted);
+  }
+
+  .heat-grid {
+    display: grid;
+    grid-template-columns: repeat(53, minmax(0, 1fr));
+    grid-template-rows: repeat(7, auto);
+    gap: 3px;
+  }
+
+  .heat-cell {
+    aspect-ratio: 1 / 1;
+    border-radius: 1.5px;
+    transition:
+      transform 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .heat-cell:hover {
+    position: relative;
+    z-index: 2;
+    transform: scale(1.3);
+    box-shadow: 0 0 0 1.5px var(--pine);
+  }
+
+  .lvl-0 {
+    background: #e0dacd;
+  }
+
+  .lvl-1 {
+    background: #c3d2c6;
+  }
+
+  .lvl-2 {
+    background: #97b3a2;
+  }
+
+  .lvl-3 {
+    background: #58846f;
+  }
+
+  .lvl-4 {
+    background: #1e4639;
+  }
+
+  .heatmap[data-selected-year='2023'] .heat-year:not([data-heat-year='2023']),
+  .heatmap[data-selected-year='2024'] .heat-year:not([data-heat-year='2024']),
+  .heatmap[data-selected-year='2025'] .heat-year:not([data-heat-year='2025']),
+  .heatmap[data-selected-year='2026'] .heat-year:not([data-heat-year='2026']) {
+    opacity: 0.3;
+  }
+
+  .heatmap[data-selected-year='2023'] .heat-year[data-heat-year='2023'] .heat-year-label,
+  .heatmap[data-selected-year='2024'] .heat-year[data-heat-year='2024'] .heat-year-label,
+  .heatmap[data-selected-year='2025'] .heat-year[data-heat-year='2025'] .heat-year-label,
+  .heatmap[data-selected-year='2026'] .heat-year[data-heat-year='2026'] .heat-year-label {
+    font-weight: 600;
+    color: var(--pine);
+  }
+
+  .heat-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.55rem 1.5rem;
+    margin-top: 0.85rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .heat-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    font-family: var(--f-sans);
+    font-size: 0.67rem;
+    color: var(--muted);
+  }
+
+  .legend-cell {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 1.5px;
+  }
+
+  .heat-readout {
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 0.93rem;
+    color: var(--pine);
+  }
+
+  .heat-note {
+    margin-top: 0.65rem;
+    font-size: 0.74rem;
+    line-height: 1.55;
+    color: var(--dim);
+  }
+
+  .heat-swipe {
+    display: none;
+  }
+
+  @media (max-width: 1279px) {
+    .heat-swipe {
+      display: inline;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .activity-body {
+      grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+      gap: 2rem 4.5rem;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .heat-year {
+      min-width: 38rem;
+      grid-template-columns: 2.2rem minmax(0, 1fr);
+    }
+
+    .heat-grid {
+      gap: 2.5px;
+    }
+  }
+</style>

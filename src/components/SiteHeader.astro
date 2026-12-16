@@ -1,0 +1,322 @@
+---
+import { profile } from '../data/jared';
+
+const nav = [
+  { label: 'Work', href: '/#work', target: 'work' },
+  { label: 'Systems', href: '/#systems', target: 'systems' },
+  { label: 'Experience', href: '/#experience', target: 'experience' },
+  { label: 'Activity', href: '/#activity', target: 'activity' },
+  { label: 'Writing', href: '/#writing', target: 'writing' },
+  { label: 'Contact', href: '/#contact', target: 'contact' },
+];
+---
+
+<header class="site-header" data-header>
+  <div class="wrap header-inner">
+    <a href="/" class="brand" aria-label={`${profile.name} — home`}>
+      <span class="brand-name">Jared Gross</span>
+      <span class="brand-role">Software engineer</span>
+    </a>
+
+    <nav class="nav" aria-label="Primary">
+      {
+        nav.map((item) => (
+          <a href={item.href} class="nav-link" data-nav-link={item.target}>
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="header-actions">
+      <a
+        href={profile.links.github}
+        target="_blank"
+        rel="noreferrer"
+        class="header-github"
+        aria-label="GitHub — jaredgrxss"
+      >
+        GitHub <span aria-hidden="true">↗</span>
+      </a>
+      <button
+        type="button"
+        class="menu-toggle"
+        data-menu-toggle
+        aria-expanded="false"
+        aria-controls="site-menu"
+      >
+        <span data-menu-label>Menu</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="menu-panel" id="site-menu" data-menu hidden>
+    <nav class="menu-nav" aria-label="Mobile">
+      {
+        nav.map((item, index) => (
+          <a href={item.href} class="menu-link" style={`--i:${index}`} data-nav-link={item.target}>
+            <span>{item.label}</span>
+            <span class="menu-arrow" aria-hidden="true">→</span>
+          </a>
+        ))
+      }
+    </nav>
+    <div class="menu-meta">
+      <a href={profile.links.email}>{profile.email}</a>
+      <a href={profile.links.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+      <a href={profile.links.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
+      <a href={profile.links.substack} target="_blank" rel="noreferrer">Substack ↗</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    --header-fg: var(--ink);
+    --header-muted: var(--muted);
+    --header-bg: rgba(243, 240, 232, 0.9);
+    --header-bg-solid: var(--paper);
+    --header-line: var(--line);
+    --header-accent: var(--pine);
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: var(--header-bg);
+    -webkit-backdrop-filter: blur(14px) saturate(1.1);
+    backdrop-filter: blur(14px) saturate(1.1);
+    color: var(--header-fg);
+    border-bottom: 1px solid transparent;
+    transition:
+      background-color 350ms ease,
+      color 350ms ease,
+      border-color 350ms ease;
+  }
+
+  .site-header.is-scrolled {
+    border-bottom-color: var(--header-line);
+  }
+
+  .site-header.is-dark {
+    --header-fg: var(--on-dark);
+    --header-muted: var(--on-dark-muted);
+    --header-bg: rgba(16, 23, 19, 0.9);
+    --header-bg-solid: var(--dark);
+    --header-line: var(--dark-line);
+    --header-accent: var(--sage);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    height: var(--header-h);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    min-width: max-content;
+  }
+
+  .brand-name {
+    font-family: var(--f-serif);
+    font-weight: 480;
+    font-size: 1.38rem;
+    letter-spacing: -0.015em;
+    line-height: 1;
+    color: var(--header-fg);
+  }
+
+  .brand-role {
+    display: none;
+    padding-left: 0.75rem;
+    border-left: 1px solid var(--header-line);
+    font-family: var(--f-sans);
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--header-muted);
+    transition: border-color 350ms ease, color 350ms ease;
+  }
+
+  .nav {
+    display: none;
+    align-items: center;
+    gap: clamp(1.15rem, 2vw, 2rem);
+  }
+
+  .nav-link {
+    position: relative;
+    font-family: var(--f-sans);
+    font-size: 0.86rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
+    color: var(--header-muted);
+    transition: color 180ms ease;
+  }
+
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.35rem;
+    height: 1px;
+    background: var(--header-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 320ms var(--ease);
+  }
+
+  .nav-link:hover,
+  .nav-link.is-current {
+    color: var(--header-fg);
+  }
+
+  .nav-link:hover::after,
+  .nav-link.is-current::after {
+    transform: scaleX(1);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .header-github {
+    display: none;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--f-sans);
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--header-muted);
+    transition: color 180ms ease;
+  }
+
+  .header-github:hover {
+    color: var(--header-fg);
+  }
+
+  .menu-toggle {
+    padding: 0.4rem 0;
+    font-family: var(--f-sans);
+    font-size: 0.82rem;
+    font-weight: 550;
+    color: var(--header-fg);
+  }
+
+  .menu-toggle:hover {
+    color: var(--header-accent);
+  }
+
+  /* ---------- Mobile menu ---------- */
+
+  .menu-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 0.4rem var(--gutter) 1.75rem;
+    background: var(--header-bg-solid);
+    color: var(--header-fg);
+    border-top: 1px solid var(--header-line);
+    border-bottom: 1px solid var(--header-line);
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 220ms ease,
+      transform 300ms var(--ease);
+  }
+
+  .menu-panel[hidden] {
+    display: none;
+  }
+
+  .menu-panel.is-open {
+    opacity: 1;
+    transform: none;
+  }
+
+  .menu-nav {
+    display: grid;
+  }
+
+  .menu-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 0.78rem 0;
+    border-bottom: 1px solid var(--header-line);
+    font-family: var(--f-serif);
+    font-weight: 430;
+    font-size: clamp(1.65rem, 7vw, 2.1rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--header-fg);
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity 300ms ease calc(var(--i) * 35ms + 60ms),
+      transform 360ms var(--ease) calc(var(--i) * 35ms + 60ms),
+      color 160ms ease;
+  }
+
+  .menu-panel.is-open .menu-link {
+    opacity: 1;
+    transform: none;
+  }
+
+  .menu-link:hover {
+    color: var(--header-accent);
+  }
+
+  .menu-arrow {
+    font-family: var(--f-sans);
+    font-size: 0.95rem;
+    color: var(--header-muted);
+  }
+
+  .menu-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem 1.5rem;
+    padding-top: 1.35rem;
+    font-family: var(--f-sans);
+    font-size: 0.8rem;
+    color: var(--header-muted);
+  }
+
+  .menu-meta a:hover {
+    color: var(--header-fg);
+  }
+
+  @media (min-width: 560px) {
+    .brand-role {
+      display: inline-block;
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .nav {
+      display: flex;
+    }
+
+    .header-github {
+      display: inline-flex;
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    .menu-panel {
+      display: none !important;
+    }
+  }
+</style>

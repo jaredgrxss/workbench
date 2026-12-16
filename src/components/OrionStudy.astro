@@ -1,0 +1,481 @@
+---
+type GemStatus = 'healthy' | 'vulnerable' | 'stale' | 'unused';
+
+interface GemNode {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  status: GemStatus;
+  note: string;
+  root?: boolean;
+}
+
+const nodes: GemNode[] = [
+  { id: 'rails', label: 'rails', x: 64, y: 150, status: 'healthy', note: '8.0.1 · 0 advisories', root: true },
+  { id: 'actionpack', label: 'actionpack', x: 198, y: 60, status: 'healthy', note: '7.1 · up to date' },
+  { id: 'activerecord', label: 'activerecord', x: 198, y: 148, status: 'healthy', note: '7.1 · up to date' },
+  { id: 'activesupport', label: 'activesupport', x: 198, y: 236, status: 'healthy', note: '7.1 · up to date' },
+  { id: 'nokogiri', label: 'nokogiri', x: 344, y: 38, status: 'vulnerable', note: '1.15.4 → 1.16.5 · advisory' },
+  { id: 'rack', label: 'rack', x: 344, y: 112, status: 'vulnerable', note: '2.2.6 → 3.0.11 · advisory' },
+  { id: 'sidekiq', label: 'sidekiq', x: 344, y: 194, status: 'healthy', note: '7.2 · up to date' },
+  { id: 'puma', label: 'puma', x: 344, y: 266, status: 'healthy', note: '6.4 · up to date' },
+  { id: 'rspec', label: 'rspec-rails', x: 486, y: 74, status: 'healthy', note: 'dev · up to date' },
+  { id: 'redis', label: 'redis', x: 486, y: 184, status: 'stale', note: 'flagged stale · evaluate replacement' },
+  { id: 'timecop', label: 'timecop', x: 486, y: 266, status: 'unused', note: 'unused · remove from Gemfile' },
+];
+
+const rawEdges: [string, string][] = [
+  ['rails', 'actionpack'],
+  ['rails', 'activerecord'],
+  ['rails', 'activesupport'],
+  ['rails', 'sidekiq'],
+  ['rails', 'puma'],
+  ['actionpack', 'rack'],
+  ['actionpack', 'nokogiri'],
+  ['actionpack', 'rspec'],
+  ['sidekiq', 'redis'],
+  ['rails', 'timecop'],
+];
+
+const edges = rawEdges.map(([fromId, toId]) => {
+  const from = nodes.find((node) => node.id === fromId)!;
+  const to = nodes.find((node) => node.id === toId)!;
+  return { x1: from.x, y1: from.y, x2: to.x, y2: to.y, status: to.status };
+});
+
+const filters = [
+  { id: 'all', label: 'All' },
+  { id: 'vulnerable', label: 'Vulnerable' },
+  { id: 'stale', label: 'Stale' },
+  { id: 'unused', label: 'Unused' },
+];
+---
+
+<article class="system system--wide-visual" id="orion" data-reveal>
+  <div class="system-copy">
+    <p class="eyebrow">02 — Developer tool</p>
+    <h3 class="system-title">Orion</h3>
+    <p class="system-role">A dependency analyzer for Ruby projects.</p>
+
+    <p class="system-desc">
+      Orion reads a <code>Gemfile.lock</code> and answers what bundler-audit leaves out: which gems
+      carry advisories, which are stale or unused, how the dependency graph hangs together, and
+      what to do next. A Ruby CLI with graph output, JSON and CSV reports, and tests.
+    </p>
+
+    <ul class="feature-lines">
+      <li>Security scanning against the rubysec advisory database</li>
+      <li>Gem health — stale, unmaintained, and unused dependencies</li>
+      <li>Dependency graph, JSON export, and CSV export</li>
+      <li>A real CLI with unit tests across utilities and analyzers</li>
+    </ul>
+
+    <div class="system-links">
+      <a href="https://github.com/jaredgrxss/orion" target="_blank" rel="noreferrer" class="link-arrow">
+        Source on GitHub <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="system-visual">
+    <div class="dark-panel" data-orion>
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Dependency graph</p>
+          <p class="panel-note"><span class="graph-swipe">Swipe to explore · </span>Sample project · 11 gems</p>
+        </div>
+        <div class="filter-tabs" role="group" aria-label="Filter dependency graph">
+          {
+            filters.map((filter, index) => (
+              <button
+                type="button"
+                class:list={['filter-tab', { 'is-active': index === 0 }]}
+                data-orion-filter={filter.id}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                {filter.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      <div class="orion-graph-wrap">
+        <svg
+          class="orion-graph"
+          data-orion-graph
+          data-filter="all"
+          viewBox="0 0 560 304"
+        role="group"
+        aria-label="Sample Orion dependency graph with vulnerable, stale, and unused gems highlighted"
+      >
+        <g class="orion-edges" aria-hidden="true">
+          {
+            edges.map((edge) => (
+              <line
+                class="orion-edge"
+                data-status={edge.status}
+                x1={edge.x1}
+                y1={edge.y1}
+                x2={edge.x2}
+                y2={edge.y2}
+              />
+            ))
+          }
+        </g>
+        <g class="orion-nodes">
+          {
+            nodes.map((node) => (
+              <g
+                class="orion-node"
+                data-node={node.label}
+                data-status={node.status}
+                data-note={node.note}
+                tabindex="0"
+                role="button"
+                aria-label={`${node.label} — ${node.status} — ${node.note}`}
+              >
+                <rect class="orion-hit" x={node.x - 24} y={node.y - 22} width="48" height="54"></rect>
+                <circle cx={node.x} cy={node.y} r={node.root ? 8.5 : 5.6}></circle>
+                <text x={node.x} y={node.y + 19}>
+                  {node.label}
+                </text>
+              </g>
+            ))
+          }
+        </g>
+        </svg>
+      </div>
+
+      <div class="orion-detail" data-orion-detail aria-live="polite">
+        11 gems tracked · 2 advisories · 4 unmaintained · 42 ms
+      </div>
+
+      <div class="orion-output" aria-label="Sample Orion CLI output">
+        <div class="output-head">
+          <span class="eyebrow">Sample output</span>
+          <span class="output-cmd mono">$ orion analyze gems</span>
+        </div>
+        <div class="output-line">
+          <span class="out-gem">nokogiri</span><span>1.15.4 → 1.16.5</span><span class="is-warn">advisory</span>
+        </div>
+        <div class="output-line">
+          <span class="out-gem">rack</span><span>2.2.6 → 3.0.11</span><span class="is-warn">advisory</span>
+        </div>
+        <div class="output-line">
+          <span class="out-gem">rails</span><span>8.0.1</span><span class="is-ok">clean</span>
+        </div>
+        <div class="output-line">
+          <span class="out-gem">redis</span><span>flagged for replacement</span><span class="is-stale">stale</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<script>
+  function initOrion() {
+    const root = document.querySelector<HTMLElement>('[data-orion]');
+    if (!root) return;
+
+    const graph = root.querySelector<SVGSVGElement>('[data-orion-graph]');
+    const filters = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-orion-filter]'));
+    const nodes = Array.from(root.querySelectorAll<SVGGElement>('.orion-node'));
+    const detail = root.querySelector<HTMLElement>('[data-orion-detail]');
+    if (!graph || !detail) return;
+    const detailEl = detail;
+
+    const summaries: Record<string, string> = {
+      all: '11 gems tracked · 2 advisories · 4 unmaintained · 42 ms',
+      vulnerable: '2 advisories: nokogiri and rack. Both have patched upgrades available.',
+      stale: '1 stale gem: redis is flagged for replacement.',
+      unused: '1 unused gem: timecop is not required anywhere — remove it from the Gemfile.',
+    };
+
+    function selectNode(node: SVGGElement) {
+      for (const other of nodes) other.classList.remove('is-selected');
+      node.classList.add('is-selected');
+      const name = node.dataset.node ?? 'gem';
+      const note = node.dataset.note ?? '';
+      detailEl.textContent = `${name} — ${note}`;
+    }
+
+    for (const button of filters) {
+      button.addEventListener('click', () => {
+        const filter = button.dataset.orionFilter ?? 'all';
+        graph.dataset.filter = filter;
+        for (const other of filters) {
+          const active = other === button;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', String(active));
+        }
+        for (const node of nodes) node.classList.remove('is-selected');
+        detailEl.textContent = summaries[filter] ?? summaries.all;
+      });
+    }
+
+    for (const node of nodes) {
+      node.addEventListener('click', () => selectNode(node));
+      node.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectNode(node);
+        }
+      });
+    }
+  }
+
+  initOrion();
+</script>
+
+<style>
+  .system-desc code {
+    font-family: var(--f-mono);
+    font-size: 0.82em;
+    padding: 0.12em 0.34em;
+    border-radius: 2px;
+    background: rgba(239, 234, 224, 0.08);
+    color: var(--fg);
+  }
+
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+  }
+
+  .filter-tab {
+    position: relative;
+    padding-bottom: 0.2rem;
+    font-family: var(--f-sans);
+    font-size: 0.74rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--fg-dim);
+    transition: color 160ms ease;
+  }
+
+  .filter-tab::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 300ms var(--ease);
+  }
+
+  .filter-tab:hover {
+    color: var(--fg);
+  }
+
+  .filter-tab.is-active {
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .filter-tab.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .graph-swipe {
+    display: none;
+  }
+
+  .orion-graph-wrap {
+    margin-top: 1.1rem;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(239, 234, 224, 0.18) transparent;
+  }
+
+  .orion-graph {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  @media (max-width: 700px) {
+    .graph-swipe {
+      display: inline;
+    }
+
+    .orion-graph {
+      min-width: 34rem;
+    }
+  }
+
+  .orion-graph :global(.orion-hit) {
+    fill: transparent;
+    stroke: none;
+    pointer-events: all;
+  }
+
+  .orion-graph :global(.orion-edge) {
+    stroke: rgba(239, 234, 224, 0.17);
+    stroke-width: 1;
+    transition: opacity 200ms ease;
+  }
+
+  .orion-graph :global(.orion-edge[data-status='vulnerable']) {
+    stroke: rgba(207, 138, 95, 0.48);
+  }
+
+  .orion-graph :global(.orion-edge[data-status='stale']) {
+    stroke: rgba(201, 184, 143, 0.34);
+  }
+
+  .orion-graph :global(.orion-edge[data-status='unused']) {
+    stroke-dasharray: 3 4;
+    stroke: rgba(239, 234, 224, 0.16);
+  }
+
+  .orion-graph :global(.orion-node) {
+    cursor: pointer;
+    outline: none;
+    transition: opacity 200ms ease;
+  }
+
+  .orion-graph :global(.orion-node circle) {
+    fill: #131d18;
+    stroke: #7f8a80;
+    stroke-width: 1.2;
+    transition:
+      stroke-width 160ms ease,
+      fill 160ms ease;
+  }
+
+  .orion-graph :global(.orion-node[data-status='healthy'] circle) {
+    stroke: var(--sage);
+    fill: rgba(169, 187, 174, 0.13);
+  }
+
+  .orion-graph :global(.orion-node[data-status='vulnerable'] circle) {
+    stroke: var(--copper-bright);
+    fill: rgba(207, 138, 95, 0.2);
+  }
+
+  .orion-graph :global(.orion-node[data-status='stale'] circle) {
+    stroke: #c9b88f;
+    fill: rgba(201, 184, 143, 0.12);
+  }
+
+  .orion-graph :global(.orion-node[data-status='unused'] circle) {
+    stroke: var(--on-dark-dim);
+    fill: transparent;
+    stroke-dasharray: 2.5 2;
+  }
+
+  .orion-graph :global(.orion-node text) {
+    font-family: var(--f-sans);
+    font-size: 11.5px;
+    letter-spacing: 0.005em;
+    text-anchor: middle;
+    fill: rgba(239, 234, 224, 0.76);
+    pointer-events: none;
+    transition: fill 160ms ease;
+  }
+
+  .orion-graph :global(.orion-node:hover circle),
+  .orion-graph :global(.orion-node:focus-visible circle),
+  .orion-graph :global(.orion-node.is-selected circle) {
+    stroke-width: 2.2;
+  }
+
+  .orion-graph :global(.orion-node:hover text),
+  .orion-graph :global(.orion-node:focus-visible text),
+  .orion-graph :global(.orion-node.is-selected text) {
+    font-weight: 600;
+    fill: var(--on-dark);
+  }
+
+  .orion-graph :global(.orion-node:focus-visible circle) {
+    stroke: var(--on-dark);
+  }
+
+  .orion-graph[data-filter='vulnerable'] :global(.orion-node:not([data-status='vulnerable'])),
+  .orion-graph[data-filter='vulnerable'] :global(.orion-edge:not([data-status='vulnerable'])),
+  .orion-graph[data-filter='stale'] :global(.orion-node:not([data-status='stale'])),
+  .orion-graph[data-filter='stale'] :global(.orion-edge:not([data-status='stale'])),
+  .orion-graph[data-filter='unused'] :global(.orion-node:not([data-status='unused'])),
+  .orion-graph[data-filter='unused'] :global(.orion-edge:not([data-status='unused'])) {
+    opacity: 0.16;
+  }
+
+  .orion-detail {
+    min-height: 1.6em;
+    margin-top: 0.85rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--rule-soft);
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 0.96rem;
+    line-height: 1.5;
+    color: var(--fg-muted);
+  }
+
+  .orion-output {
+    margin-top: 0.85rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--rule-soft);
+    display: grid;
+    gap: 0.24rem;
+  }
+
+  .output-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .output-head .eyebrow {
+    font-size: 0.56rem;
+    color: var(--fg-dim);
+  }
+
+  .output-cmd {
+    font-size: 0.64rem;
+    color: var(--fg-dim);
+  }
+
+  .output-line {
+    display: grid;
+    grid-template-columns: 4.5rem minmax(0, 1fr) auto;
+    gap: 0.75rem;
+    font-family: var(--f-mono);
+    font-size: 0.67rem;
+    line-height: 1.65;
+    color: var(--fg-muted);
+  }
+
+  .out-gem {
+    color: var(--fg);
+  }
+
+  .is-warn {
+    color: var(--copper-bright);
+  }
+
+  .is-ok {
+    color: var(--sage);
+  }
+
+  .is-stale {
+    color: #c9b88f;
+  }
+
+  @media (max-width: 560px) {
+    .output-line {
+      grid-template-columns: 3.6rem minmax(0, 1fr) auto;
+      gap: 0.5rem;
+      font-size: 0.63rem;
+    }
+  }
+</style>

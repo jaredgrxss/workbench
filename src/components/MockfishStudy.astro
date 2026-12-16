@@ -1,0 +1,598 @@
+---
+const eloValues = [100, 400, 500, 850, 1300, 1550, 1600, 1750, 1850, 2000, 2300];
+const eloPoints = eloValues.map((value, index) => ({
+  x: 8 + index * (344 / (eloValues.length - 1)),
+  y: 72 - (value / 2300) * 56,
+  value,
+}));
+const eloLine = eloPoints.map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`).join(' ');
+const eloArea = `${eloLine} L 352 78 L 8 78 Z`;
+
+const pieces = [
+  { id: 'knight', glyph: '♞', label: 'Knight' },
+  { id: 'rook', glyph: '♜', label: 'Rook' },
+  { id: 'bishop', glyph: '♝', label: 'Bishop' },
+  { id: 'queen', glyph: '♛', label: 'Queen' },
+  { id: 'king', glyph: '♚', label: 'King' },
+];
+---
+
+<article class="system" id="mockfish" data-reveal>
+  <div class="system-copy">
+    <p class="eyebrow">01 — Chess engine</p>
+    <h3 class="system-title">Mockfish</h3>
+    <p class="system-role">A UCI chess engine in Go, from 100 to ~2,300 Elo.</p>
+
+    <p class="system-desc">
+      Mockfish started as static piece values and grew into a full UCI engine: 64-bit bitboards,
+      alpha-beta negamax, Zobrist hashing, transposition tables, heuristic move ordering,
+      late-move reductions, and a quiet evaluation that improved with every iteration.
+      Perft-verified at every step.
+    </p>
+
+    <div class="elo-figure">
+      <div class="elo-head">
+        <span class="eyebrow">Self-evaluated strength</span>
+        <span class="elo-range">100 → 2,300</span>
+      </div>
+      <svg
+        class="elo-svg"
+        viewBox="0 0 360 88"
+        role="img"
+        aria-label="Line chart of Mockfish's estimated Elo across eleven iterations, rising from 100 to 2,300."
+      >
+        <defs>
+          <linearGradient id="elo-fill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#a9bbae" stop-opacity="0.18"></stop>
+            <stop offset="100%" stop-color="#a9bbae" stop-opacity="0"></stop>
+          </linearGradient>
+        </defs>
+        <g stroke="rgba(239,234,224,0.12)" stroke-width="1">
+          <line x1="8" y1="72" x2="352" y2="72"></line>
+          <line x1="8" y1="44" x2="352" y2="44"></line>
+          <line x1="8" y1="16" x2="352" y2="16"></line>
+        </g>
+        <path d={eloArea} fill="url(#elo-fill)"></path>
+        <path d={eloLine} fill="none" stroke="#a9bbae" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"></path>
+        {
+          eloPoints.map((point, index) => (
+            <circle
+              cx={point.x.toFixed(1)}
+              cy={point.y.toFixed(1)}
+              r={index === eloPoints.length - 1 ? 2.8 : 1.5}
+              fill={index === eloPoints.length - 1 ? '#cf8a5f' : '#a9bbae'}
+            ></circle>
+          ))
+        }
+      </svg>
+      <div class="elo-axis">
+        <span>Static material</span>
+        <span>11 iterations</span>
+        <span>Advanced evaluation</span>
+      </div>
+    </div>
+
+    <dl class="system-metrics">
+      <div>
+        <dt>Estimated Elo</dt>
+        <dd>~2,300</dd>
+      </div>
+      <div>
+        <dt>Nodes at depth 10</dt>
+        <dd>−92%</dd>
+      </div>
+      <div>
+        <dt>Move generation</dt>
+        <dd>64-bit bitboards</dd>
+      </div>
+    </dl>
+
+    <div class="system-links">
+      <a href="https://github.com/jaredgrxss/mockfish" target="_blank" rel="noreferrer" class="link-arrow">
+        Source on GitHub <span aria-hidden="true">↗</span>
+      </a>
+      <a
+        href="https://jaredblogs.substack.com/p/writing-a-chess-engine-in-go"
+        target="_blank"
+        rel="noreferrer"
+        class="link-arrow"
+      >
+        Read the essay <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="system-visual">
+    <div class="paper-inset" data-mockfish>
+      <div class="board-top">
+        <div class="piece-tabs" role="group" aria-label="Choose a piece">
+          {
+            pieces.map((piece, index) => (
+              <button
+                type="button"
+                class:list={['piece-tab', { 'is-active': index === 0 }]}
+                data-piece={piece.id}
+                aria-pressed={index === 0 ? 'true' : 'false'}
+              >
+                {piece.label}
+              </button>
+            ))
+          }
+        </div>
+        <span class="board-hint">Click any square</span>
+      </div>
+
+      <div class="chess-board" data-board role="grid" aria-label="Interactive 64-bit chess bitboard">
+        {
+          Array.from({ length: 64 }).map((_, idx) => {
+            const rank = 7 - Math.floor(idx / 8);
+            const file = idx % 8;
+            const sq = rank * 8 + file;
+            const dark = (rank + file) % 2 === 0;
+            const coord = `${String.fromCharCode(97 + file)}${rank + 1}`;
+            return (
+              <button
+                type="button"
+                class:list={['sq-cell', { 'sq-dark': dark }]}
+                data-sq={sq}
+                aria-label={`Square ${coord}`}
+              >
+                {file === 0 && <span class="coord-rank">{rank + 1}</span>}
+                {rank === 0 && <span class="coord-file">{String.fromCharCode(97 + file)}</span>}
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <div class="board-readout">
+        <div class="readout-cell">
+          <span class="readout-label">uint64 mask</span>
+          <span class="readout-value mono" data-bb-hex>0x0000284400442800</span>
+        </div>
+        <div class="readout-cell">
+          <span class="readout-label">Square</span>
+          <span class="readout-value" data-bb-sq>d4 · bit 27</span>
+        </div>
+        <div class="readout-cell">
+          <span class="readout-label">Attacks</span>
+          <span class="readout-value readout-value--accent" data-bb-cnt>8 attacks</span>
+        </div>
+      </div>
+
+      <p class="inset-caption">
+        Empty-board attack masks, computed live — the same uint64 logic as the Go engine.
+      </p>
+    </div>
+  </div>
+</article>
+
+<script>
+  type Piece = 'knight' | 'rook' | 'bishop' | 'queen' | 'king';
+
+  function initMockfish() {
+    const root = document.querySelector<HTMLElement>('[data-mockfish]');
+    if (!root) return;
+
+    const cells = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-sq]'));
+    const pieceButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-piece]'));
+    const hexEl = root.querySelector<HTMLElement>('[data-bb-hex]');
+    const sqEl = root.querySelector<HTMLElement>('[data-bb-sq]');
+    const cntEl = root.querySelector<HTMLElement>('[data-bb-cnt]');
+
+    const GLYPHS: Record<Piece, string> = {
+      knight: '♞',
+      rook: '♜',
+      bishop: '♝',
+      queen: '♛',
+      king: '♚',
+    };
+
+    let activePiece: Piece = 'knight';
+    let activeSq = 27;
+    const bitAt = (r: number, f: number) => 1n << BigInt(r * 8 + f);
+
+    function computeAttackMask(piece: Piece, sq: number): bigint {
+      const r0 = Math.floor(sq / 8);
+      const f0 = sq % 8;
+      let mask = 0n;
+
+      const addRay = (dr: number, df: number) => {
+        let r = r0 + dr;
+        let f = f0 + df;
+        while (r >= 0 && r < 8 && f >= 0 && f < 8) {
+          mask |= bitAt(r, f);
+          r += dr;
+          f += df;
+        }
+      };
+
+      if (piece === 'knight') {
+        const jumps = [
+          [-2, -1], [-2, 1], [-1, -2], [-1, 2],
+          [1, -2], [1, 2], [2, -1], [2, 1],
+        ];
+        for (const [dr, df] of jumps) {
+          const r = r0 + dr;
+          const f = f0 + df;
+          if (r >= 0 && r < 8 && f >= 0 && f < 8) mask |= bitAt(r, f);
+        }
+      } else if (piece === 'king') {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let df = -1; df <= 1; df++) {
+            if (dr === 0 && df === 0) continue;
+            const r = r0 + dr;
+            const f = f0 + df;
+            if (r >= 0 && r < 8 && f >= 0 && f < 8) mask |= bitAt(r, f);
+          }
+        }
+      } else if (piece === 'rook') {
+        addRay(1, 0);
+        addRay(-1, 0);
+        addRay(0, 1);
+        addRay(0, -1);
+      } else if (piece === 'bishop') {
+        addRay(1, 1);
+        addRay(1, -1);
+        addRay(-1, 1);
+        addRay(-1, -1);
+      } else {
+        addRay(1, 0);
+        addRay(-1, 0);
+        addRay(0, 1);
+        addRay(0, -1);
+        addRay(1, 1);
+        addRay(1, -1);
+        addRay(-1, 1);
+        addRay(-1, -1);
+      }
+      return mask;
+    }
+
+    function popcount(value: bigint): number {
+      let count = 0;
+      let bits = value;
+      while (bits > 0n) {
+        bits &= bits - 1n;
+        count += 1;
+      }
+      return count;
+    }
+
+    function renderBoard() {
+      const mask = computeAttackMask(activePiece, activeSq);
+      for (const cell of cells) {
+        const sq = Number(cell.dataset.sq);
+        const isOrigin = sq === activeSq;
+        const isAttack = ((mask >> BigInt(sq)) & 1n) === 1n;
+        cell.classList.toggle('is-origin', isOrigin);
+        cell.classList.toggle('is-attack', isAttack);
+
+        let glyph = cell.querySelector<HTMLElement>('.p-glyph');
+        if (isOrigin) {
+          if (!glyph) {
+            glyph = document.createElement('span');
+            glyph.className = 'p-glyph';
+            glyph.setAttribute('aria-hidden', 'true');
+            cell.appendChild(glyph);
+          }
+          glyph.textContent = GLYPHS[activePiece];
+        } else {
+          glyph?.remove();
+        }
+      }
+
+      const hex = '0x' + mask.toString(16).padStart(16, '0');
+      const file = String.fromCharCode(97 + (activeSq % 8));
+      const rank = Math.floor(activeSq / 8) + 1;
+
+      if (hexEl) hexEl.textContent = hex;
+      if (sqEl) sqEl.textContent = `${file}${rank} · bit ${activeSq}`;
+      if (cntEl) cntEl.textContent = `${popcount(mask)} attacks`;
+    }
+
+    for (const cell of cells) {
+      cell.addEventListener('click', () => {
+        activeSq = Number(cell.dataset.sq);
+        renderBoard();
+      });
+    }
+
+    for (const button of pieceButtons) {
+      button.addEventListener('click', () => {
+        const piece = button.dataset.piece as Piece | undefined;
+        if (!piece) return;
+        activePiece = piece;
+        for (const other of pieceButtons) {
+          const active = other === button;
+          other.classList.toggle('is-active', active);
+          other.setAttribute('aria-pressed', String(active));
+        }
+        renderBoard();
+      });
+    }
+
+    renderBoard();
+  }
+
+  initMockfish();
+</script>
+
+<style>
+  .elo-figure {
+    margin-top: 1.55rem;
+    padding-block: 0.9rem 0.75rem;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .elo-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1.5rem;
+  }
+
+  .elo-head .eyebrow {
+    font-size: 0.56rem;
+    color: var(--fg-dim);
+  }
+
+  .elo-range {
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--accent);
+  }
+
+  .elo-svg {
+    width: 100%;
+    height: auto;
+    margin-top: 0.5rem;
+  }
+
+  .elo-axis {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-family: var(--f-sans);
+    font-size: 0.62rem;
+    line-height: 1.4;
+    color: var(--fg-dim);
+  }
+
+  /* ---------- Paper inset & bitboard ---------- */
+
+  .paper-inset {
+    padding: clamp(0.85rem, 2vw, 1.35rem);
+    border-radius: 4px;
+    background: #f7f3ea;
+    color: var(--ink);
+    box-shadow:
+      0 40px 80px -45px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+
+  .board-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .piece-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+  }
+
+  .piece-tab {
+    position: relative;
+    padding-bottom: 0.2rem;
+    font-family: var(--f-sans);
+    font-size: 0.76rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--muted);
+    transition: color 160ms ease;
+  }
+
+  .piece-tab::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--pine);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 300ms var(--ease);
+  }
+
+  .piece-tab:hover {
+    color: var(--ink);
+  }
+
+  .piece-tab.is-active {
+    font-weight: 600;
+    color: var(--pine);
+  }
+
+  .piece-tab.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .board-hint {
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+
+  .chess-board {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    border: 1px solid rgba(21, 22, 17, 0.28);
+    border-radius: 2px;
+    overflow: hidden;
+    background: #efe9db;
+  }
+
+  .sq-cell {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1 / 1;
+    border: 0;
+    background: #efe9db;
+    transition: background-color 160ms ease;
+  }
+
+  .sq-cell.sq-dark {
+    background: #d8cfbd;
+  }
+
+  .sq-cell:hover {
+    background: #e4e9df;
+  }
+
+  .sq-cell.sq-dark:hover {
+    background: #cbd8cc;
+  }
+
+  .sq-cell.is-attack {
+    background: #dde7de;
+  }
+
+  .sq-cell.sq-dark.is-attack {
+    background: #c9d7cb;
+  }
+
+  .sq-cell.is-attack::after {
+    content: '';
+    position: absolute;
+    width: 18%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--pine);
+    opacity: 0.72;
+  }
+
+  .sq-cell.is-origin {
+    background: var(--pine) !important;
+  }
+
+  .sq-cell.is-origin::after {
+    display: none;
+  }
+
+  .sq-cell :global(.p-glyph) {
+    position: relative;
+    z-index: 1;
+    font-family: 'Apple Symbols', 'Segoe UI Symbol', 'Noto Sans Symbols', serif;
+    font-size: clamp(1.15rem, 2.2vw, 1.9rem);
+    line-height: 1;
+    color: var(--pine);
+  }
+
+  .sq-cell.is-origin :global(.p-glyph) {
+    color: var(--paper);
+  }
+
+  .coord-rank,
+  .coord-file {
+    position: absolute;
+    z-index: 2;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 0.58rem;
+    line-height: 1;
+    color: rgba(21, 22, 17, 0.45);
+    pointer-events: none;
+  }
+
+  .coord-rank {
+    left: 0.2rem;
+    top: 0.15rem;
+  }
+
+  .coord-file {
+    right: 0.2rem;
+    bottom: 0.12rem;
+  }
+
+  .board-readout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.55rem 1.25rem;
+    margin-top: 0.85rem;
+    padding-top: 0.8rem;
+    border-top: 1px solid rgba(21, 22, 17, 0.14);
+  }
+
+  .readout-cell {
+    min-width: 0;
+  }
+
+  .readout-label {
+    display: block;
+    font-family: var(--f-sans);
+    font-size: 0.55rem;
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .readout-value {
+    display: block;
+    margin-top: 0.2rem;
+    font-family: var(--f-sans);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  .readout-value.mono {
+    font-size: 0.66rem;
+    letter-spacing: 0;
+  }
+
+  .readout-value--accent {
+    font-family: var(--f-serif);
+    font-size: 1.25rem;
+    line-height: 1;
+    color: var(--pine);
+  }
+
+  .inset-caption {
+    margin-top: 0.75rem;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+
+  @media (max-width: 1039px) {
+    .system-visual {
+      width: 100%;
+      max-width: 36rem;
+      margin-inline: auto;
+    }
+  }
+
+  @media (min-width: 560px) {
+    .board-readout {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 0.6fr);
+    }
+  }
+</style>

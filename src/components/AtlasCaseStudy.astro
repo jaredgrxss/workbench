@@ -1,0 +1,1284 @@
+---
+import { atlasScenarios } from '../data/atlas-demo';
+
+const atlasData = JSON.stringify(atlasScenarios).replace(/</g, '\\u003c');
+const waveHeights = Array.from({ length: 32 }, (_, i) => 32 + ((i * 37 + 19) % 68));
+---
+
+<article class="case" id="atlas" data-reveal>
+  <header class="case-head">
+    <div class="case-heading">
+      <p class="eyebrow">Flagship — AI voice for small businesses</p>
+      <h3 class="case-title">Atlas</h3>
+      <p class="case-sub">
+        A real phone line, answered 24/7 from the business's own documents — and handed to a
+        person with full context when it isn't sure.
+      </p>
+    </div>
+
+    <dl class="case-meta">
+      <div>
+        <dt>Role</dt>
+        <dd>Founder &amp; engineer</dd>
+      </div>
+      <div>
+        <dt>Year</dt>
+        <dd>2026</dd>
+      </div>
+      <div>
+        <dt>Stack</dt>
+        <dd>Next.js 16, React 19, TypeScript, Drizzle, PostgreSQL, Telnyx, OpenAI</dd>
+      </div>
+      <div>
+        <dt>Status</dt>
+        <dd>Pre-launch · private</dd>
+      </div>
+    </dl>
+  </header>
+
+  <figure class="case-figure">
+    <div class="atlas-plate">
+      <div class="atlas-window" data-atlas-demo>
+        <div class="app-chrome">
+          <div class="app-brand">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="6.5" fill="currentColor"></circle>
+              <ellipse cx="12" cy="12" rx="10" ry="4.9" stroke="currentColor" stroke-width="1.4" transform="rotate(-24 12 12)"></ellipse>
+            </svg>
+            <span>Atlas</span>
+          </div>
+          <span class="app-divider" aria-hidden="true"></span>
+          <span class="app-context" data-atlas-business>Apex Heating &amp; Air</span>
+          <span class="app-state">
+            <span class="app-state-dot" aria-hidden="true"></span>
+            <span data-atlas-status>Incoming call handled</span>
+          </span>
+        </div>
+
+        <div class="app-body">
+          <aside class="app-nav" aria-hidden="true">
+            <span class="app-nav-item is-active">Conversations</span>
+            <span class="app-nav-item">Knowledge base</span>
+            <span class="app-nav-item">Bookings</span>
+            <span class="app-nav-item">Analytics</span>
+            <span class="app-nav-item">Agent</span>
+            <span class="app-nav-item">Numbers</span>
+            <span class="app-nav-foot">Sample workspace</span>
+          </aside>
+
+          <div class="app-main">
+            <div class="call-head">
+              <div class="caller">
+                <span class="caller-avatar" data-atlas-initials aria-hidden="true">RO</span>
+                <div class="caller-text">
+                  <div class="caller-name" data-atlas-caller>Rachel Ortiz</div>
+                  <div class="caller-meta">
+                    <span data-atlas-phone>(512) 555-0142</span>
+                    <span aria-hidden="true">·</span>
+                    <span data-atlas-time>11:42 AM</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="waveform" aria-hidden="true">
+                {
+                  waveHeights.map((barHeight, index) => (
+                    <i style={`--h:${barHeight}%; --d:${(index % 8) * 75}ms`}></i>
+                  ))
+                }
+              </div>
+
+              <div class="call-meta">
+                <span class="call-label">Agent</span>
+                <span class="call-agent" data-atlas-agent>Ava</span>
+                <span aria-hidden="true">·</span>
+                <span data-atlas-duration>0:36</span>
+              </div>
+            </div>
+
+            <div class="scenario-row">
+              <span class="eyebrow scenario-label">Sample calls</span>
+              <div class="scenario-tabs" role="tablist" aria-label="Sample call scenario">
+                {
+                  atlasScenarios.map((scenario, index) => (
+                    <button
+                      type="button"
+                      class:list={['scenario-tab', { 'is-active': index === 0 }]}
+                      role="tab"
+                      aria-selected={index === 0 ? 'true' : 'false'}
+                      data-atlas-tab={scenario.id}
+                    >
+                      {scenario.label}
+                    </button>
+                  ))
+                }
+              </div>
+            </div>
+
+            <div class="transcript-area" data-atlas-scroll>
+              <div class="transcript" data-atlas-transcript aria-live="polite"></div>
+              <div class="source-slot" data-atlas-context hidden></div>
+              <div class="outcome-slot" data-atlas-outcome hidden></div>
+              <noscript>
+                <p class="console-noscript">
+                  Enable JavaScript to play the interactive Atlas call demo. Sample scenario: an
+                  HVAC booking handled by Atlas, grounded in rates-and-policies.pdf, then booked on
+                  Google Calendar.
+                </p>
+              </noscript>
+            </div>
+
+            <div class="app-actions">
+              <button type="button" class="text-action" data-atlas-replay>Replay call ↻</button>
+              <button type="button" class="text-action" data-atlas-skip>Show full transcript</button>
+              <span class="app-actions-note">Sample scenario · not a real customer</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <figcaption class="fig-caption">
+      <span class="fig-num">Fig. 01</span>
+      Atlas handling a same-day HVAC request: a grounded answer from the business's own rate sheet,
+      then a calendar booking.
+    </figcaption>
+  </figure>
+
+  <div class="case-notes">
+    <div class="case-note">
+      <h4 class="eyebrow note-label">The problem</h4>
+      <p>
+        Small businesses miss calls every time the owner is with a customer — and the calls don't
+        stop for evenings, weekends, or holidays. Phone trees frustrate people; a full-time
+        answering service is expensive.
+      </p>
+      <p>
+        Atlas answers every call on the first ring, from the business's own documents, and knows
+        when a person needs to step in.
+      </p>
+    </div>
+
+    <div class="case-note">
+      <h4 class="eyebrow note-label">What I built</h4>
+      <p>
+        Atlas is a complete product, not a prototype: real-time voice on a real phone line,
+        document-grounded answers with citations, calendar booking, escalation with full context,
+        and an operator app for transcripts, knowledge, and analytics. I designed the interface
+        and data model, built the agent constraints, and shipped it alone.
+      </p>
+      <ul class="detail-list">
+        <li><span class="detail-mark" aria-hidden="true"></span>Grounded replies — every answer cites its source, or the call transfers.</li>
+        <li><span class="detail-mark" aria-hidden="true"></span>Real voice — Telnyx number, live transcription, org-scoped transcripts.</li>
+        <li><span class="detail-mark" aria-hidden="true"></span>Bookings — Google Calendar checks, invites, and team notifications.</li>
+        <li><span class="detail-mark" aria-hidden="true"></span>Operator app — conversations, knowledge base, analytics, agent settings, usage.</li>
+      </ul>
+      <p class="case-close">777 commits · 142 pull requests · designed, built, and shipped alone.</p>
+    </div>
+  </div>
+</article>
+
+<script type="application/json" id="atlas-data" set:html={atlasData} />
+
+<script>
+  interface DemoScenario {
+    id: string;
+    label: string;
+    business: string;
+    agentName: string;
+    callerName: string;
+    callerInitials: string;
+    callerPhone: string;
+    callTime: string;
+    duration: string;
+    turns: { speaker: 'caller' | 'atlas'; text: string; source?: string }[];
+    contextCard: {
+      eyebrow: string;
+      title: string;
+      highlightBefore: string;
+      highlight: string;
+      highlightAfter: string;
+      revealAtStep: number;
+      tone: 'brand' | 'signal';
+    };
+    outcomeCard: {
+      eyebrow: string;
+      title: string;
+      detail: string;
+      subDetail: string;
+      badge: string;
+      tone: 'success' | 'signal';
+    };
+  }
+
+  function initAtlasDemo() {
+    const root = document.querySelector<HTMLElement>('[data-atlas-demo]');
+    const dataEl = document.querySelector<HTMLScriptElement>('#atlas-data');
+    if (!root || !dataEl) return;
+
+    let scenarios: DemoScenario[];
+    try {
+      scenarios = JSON.parse(dataEl.textContent ?? '[]') as DemoScenario[];
+    } catch {
+      return;
+    }
+    if (!scenarios.length) return;
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const demoRoot = root;
+
+    const el = {
+      tabs: Array.from(root.querySelectorAll<HTMLButtonElement>('[data-atlas-tab]')),
+      initials: root.querySelector<HTMLElement>('[data-atlas-initials]'),
+      caller: root.querySelector<HTMLElement>('[data-atlas-caller]'),
+      phone: root.querySelector<HTMLElement>('[data-atlas-phone]'),
+      business: root.querySelector<HTMLElement>('[data-atlas-business]'),
+      agent: root.querySelector<HTMLElement>('[data-atlas-agent]'),
+      time: root.querySelector<HTMLElement>('[data-atlas-time]'),
+      duration: root.querySelector<HTMLElement>('[data-atlas-duration]'),
+      status: root.querySelector<HTMLElement>('[data-atlas-status]'),
+      transcript: root.querySelector<HTMLElement>('[data-atlas-transcript]'),
+      context: root.querySelector<HTMLElement>('[data-atlas-context]'),
+      outcome: root.querySelector<HTMLElement>('[data-atlas-outcome]'),
+      replay: root.querySelector<HTMLButtonElement>('[data-atlas-replay]'),
+      skip: root.querySelector<HTMLButtonElement>('[data-atlas-skip]'),
+    };
+
+    let current: DemoScenario = scenarios[0];
+    let timers: number[] = [];
+    let hasAutoPlayed = false;
+    let contextShown = false;
+    let outcomeShown = false;
+
+    function clearTimers() {
+      for (const timer of timers) window.clearTimeout(timer);
+      timers = [];
+    }
+
+    function setStatus(text: string) {
+      if (el.status) el.status.textContent = text;
+    }
+
+    function buildTurn(turn: DemoScenario['turns'][number]) {
+      const article = document.createElement('div');
+      article.className = `turn turn--${turn.speaker}`;
+
+      const meta = document.createElement('div');
+      meta.className = 'turn-meta';
+
+      const speaker = document.createElement('span');
+      speaker.textContent = turn.speaker === 'caller' ? current.callerName : `Atlas · ${current.agentName}`;
+      meta.appendChild(speaker);
+
+      if (turn.source) {
+        const source = document.createElement('span');
+        source.className = 'turn-source';
+        source.textContent = `Source · ${turn.source}`;
+        meta.appendChild(source);
+      }
+
+      const text = document.createElement('p');
+      text.className = 'turn-text';
+      text.textContent = turn.text;
+
+      article.append(meta, text);
+      return article;
+    }
+
+    function appendTurn(turn: DemoScenario['turns'][number]) {
+      if (!el.transcript) return;
+      el.transcript.appendChild(buildTurn(turn));
+    }
+
+    function showContext() {
+      if (contextShown || !el.context) return;
+      contextShown = true;
+      const card = current.contextCard;
+      const signal = card.tone === 'signal';
+
+      const wrapper = document.createElement('div');
+      wrapper.className = `source-card${signal ? ' is-signal' : ''}`;
+
+      const eyebrow = document.createElement('div');
+      eyebrow.className = 'source-eyebrow';
+      eyebrow.textContent = card.eyebrow;
+
+      const title = document.createElement('div');
+      title.className = 'source-title';
+      title.textContent = card.title;
+
+      const text = document.createElement('p');
+      text.className = 'source-text';
+      text.append(document.createTextNode(card.highlightBefore));
+      const mark = document.createElement('mark');
+      mark.textContent = card.highlight;
+      text.append(mark, document.createTextNode(card.highlightAfter));
+
+      wrapper.append(eyebrow, title, text);
+      el.context.replaceChildren(wrapper);
+      el.context.hidden = false;
+    }
+
+    function showOutcome() {
+      if (outcomeShown || !el.outcome) return;
+      outcomeShown = true;
+      const card = current.outcomeCard;
+      const signal = card.tone === 'signal';
+
+      const wrapper = document.createElement('div');
+      wrapper.className = `outcome-card${signal ? ' is-signal' : ''}`;
+
+      const check = document.createElement('span');
+      check.className = 'outcome-check';
+      check.setAttribute('aria-hidden', 'true');
+      check.textContent = '✓';
+
+      const body = document.createElement('div');
+      body.className = 'outcome-body';
+
+      const eyebrow = document.createElement('div');
+      eyebrow.className = 'outcome-eyebrow';
+      eyebrow.textContent = card.eyebrow;
+
+      const title = document.createElement('div');
+      title.className = 'outcome-title';
+      title.textContent = card.title;
+
+      const detail = document.createElement('div');
+      detail.className = 'outcome-detail';
+      detail.textContent = card.detail;
+
+      const sub = document.createElement('div');
+      sub.className = 'outcome-sub';
+      sub.textContent = card.subDetail;
+
+      body.append(eyebrow, title, detail, sub);
+
+      const badge = document.createElement('span');
+      badge.className = 'outcome-badge';
+      badge.textContent = card.badge;
+
+      wrapper.append(check, body, badge);
+      el.outcome.replaceChildren(wrapper);
+      el.outcome.hidden = false;
+    }
+
+    function populateProfile() {
+      if (el.initials) el.initials.textContent = current.callerInitials;
+      if (el.caller) el.caller.textContent = current.callerName;
+      if (el.phone) el.phone.textContent = current.callerPhone;
+      if (el.business) el.business.textContent = current.business;
+      if (el.agent) el.agent.textContent = current.agentName;
+      if (el.time) el.time.textContent = current.callTime;
+      if (el.duration) el.duration.textContent = current.duration;
+    }
+
+    function markActiveTab(id: string) {
+      for (const tab of el.tabs) {
+        const active = tab.dataset.atlasTab === id;
+        tab.classList.toggle('is-active', active);
+        tab.setAttribute('aria-selected', String(active));
+      }
+    }
+
+    function showAll() {
+      clearTimers();
+      if (!el.transcript) return;
+      el.transcript.replaceChildren();
+      for (const turn of current.turns) appendTurn(turn);
+      showContext();
+      showOutcome();
+      demoRoot.classList.remove('is-playing');
+      demoRoot.classList.add('is-complete');
+      setStatus('Call handled');
+    }
+
+    function play(scenario: DemoScenario) {
+      clearTimers();
+      current = scenario;
+      contextShown = false;
+      outcomeShown = false;
+      markActiveTab(scenario.id);
+      populateProfile();
+
+      if (el.transcript) el.transcript.replaceChildren();
+      if (el.context) el.context.hidden = true;
+      if (el.outcome) el.outcome.hidden = true;
+      demoRoot.classList.remove('is-complete');
+
+      if (prefersReduced) {
+        showAll();
+        return;
+      }
+
+      demoRoot.classList.add('is-playing');
+      setStatus('On a call');
+
+      scenario.turns.forEach((turn, index) => {
+        timers.push(
+          window.setTimeout(() => {
+            appendTurn(turn);
+          }, 350 + index * 1250),
+        );
+      });
+
+      const revealAt = Math.max(1, scenario.contextCard.revealAtStep);
+      timers.push(
+        window.setTimeout(() => showContext(), 350 + Math.max(0, revealAt - 1) * 1250 + 500),
+      );
+
+      timers.push(
+        window.setTimeout(
+          () => {
+            showOutcome();
+            demoRoot.classList.remove('is-playing');
+            demoRoot.classList.add('is-complete');
+            setStatus('Call handled');
+          },
+          350 + scenario.turns.length * 1250 + 420,
+        ),
+      );
+    }
+
+    for (const tab of el.tabs) {
+      tab.addEventListener('click', () => {
+        const scenario = scenarios.find((item) => item.id === tab.dataset.atlasTab);
+        if (scenario) play(scenario);
+      });
+    }
+
+    demoRoot.querySelector('.scenario-tabs')?.addEventListener('keydown', (event) => {
+      if (!(event instanceof KeyboardEvent)) return;
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      event.preventDefault();
+      const currentIndex = el.tabs.findIndex((tab) => tab.dataset.atlasTab === current.id);
+      const direction = event.key === 'ArrowRight' ? 1 : -1;
+      const nextTab = el.tabs[(currentIndex + direction + el.tabs.length) % el.tabs.length];
+      if (!nextTab) return;
+      const scenario = scenarios.find((item) => item.id === nextTab.dataset.atlasTab);
+      nextTab.focus();
+      if (scenario) play(scenario);
+    });
+
+    el.replay?.addEventListener('click', () => play(current));
+    el.skip?.addEventListener('click', () => showAll());
+
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (hasAutoPlayed) return;
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          hasAutoPlayed = true;
+          play(current);
+          observer.disconnect();
+        },
+        { threshold: 0.22 },
+      );
+      observer.observe(demoRoot);
+    } else {
+      hasAutoPlayed = true;
+      play(current);
+    }
+  }
+
+  initAtlasDemo();
+</script>
+
+<style>
+  .case {
+    scroll-margin-top: 5rem;
+  }
+
+  .case-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem 4rem;
+    padding-top: clamp(2.25rem, 4.5vw, 3.5rem);
+    border-top: 1px solid var(--line);
+  }
+
+  .case-heading {
+    min-width: 0;
+  }
+
+  .case-title {
+    margin-top: 0.75rem;
+    font-family: var(--f-serif);
+    font-weight: 420;
+    font-size: clamp(3rem, 6vw, 5.4rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+
+  .case-sub {
+    max-width: 34ch;
+    margin-top: 1rem;
+    font-family: var(--f-serif);
+    font-weight: 380;
+    font-size: clamp(1.25rem, 2vw, 1.6rem);
+    line-height: 1.28;
+    letter-spacing: -0.015em;
+    color: var(--ink-soft);
+  }
+
+  .case-meta {
+    display: grid;
+    align-content: start;
+    gap: 0;
+    font-size: 0.84rem;
+  }
+
+  .case-meta > div {
+    display: grid;
+    grid-template-columns: 4.3rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .case-meta > div:last-child {
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .case-meta dt {
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    line-height: 1.65;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .case-meta dd {
+    font-size: 0.83rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .case-figure {
+    margin-top: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .atlas-plate {
+    padding: clamp(0.85rem, 2.6vw, 2.75rem);
+    border-radius: 5px;
+    background:
+      radial-gradient(75% 70% at 18% 0%, rgba(79, 116, 100, 0.32), transparent 62%),
+      var(--dark);
+    box-shadow:
+      0 50px 90px -55px rgba(21, 22, 17, 0.55),
+      inset 0 1px 0 rgba(239, 234, 224, 0.08);
+  }
+
+  .fig-caption {
+    display: flex;
+    align-items: baseline;
+    gap: 0.85rem;
+    margin-top: 0.9rem;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .fig-num {
+    flex: none;
+    font-family: var(--f-sans);
+    font-style: normal;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--pine);
+  }
+
+  /* ---------- Atlas product window ---------- */
+
+  .atlas-window {
+    --app-line: rgba(21, 22, 17, 0.11);
+    --app-line-soft: rgba(21, 22, 17, 0.07);
+    container-type: inline-size;
+    border-radius: 4px;
+    background: #faf7f0;
+    color: var(--ink);
+    border: 1px solid rgba(239, 234, 224, 0.14);
+    box-shadow: 0 32px 70px -30px rgba(0, 0, 0, 0.6);
+    overflow: hidden;
+  }
+
+  .app-chrome {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 2.85rem;
+    padding: 0.55rem clamp(0.8rem, 1.7vw, 1.15rem);
+    border-bottom: 1px solid var(--app-line);
+    background: #f4f0e6;
+    font-size: 0.78rem;
+  }
+
+  .app-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    flex: none;
+    font-family: var(--f-sans);
+    font-size: 0.87rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    color: var(--pine);
+  }
+
+  .app-brand svg {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .app-divider {
+    width: 1px;
+    height: 14px;
+    background: var(--app-line);
+  }
+
+  .app-context {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 550;
+    color: var(--ink);
+  }
+
+  .app-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    margin-left: auto;
+    flex: none;
+    font-size: 0.7rem;
+    color: var(--muted);
+  }
+
+  .app-state-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--pine);
+  }
+
+  .atlas-window.is-playing .app-state-dot {
+    animation: statePulse 1.7s ease-out infinite;
+  }
+
+  @keyframes statePulse {
+    0% {
+      box-shadow: 0 0 0 0 rgba(30, 70, 57, 0.35);
+    }
+    70% {
+      box-shadow: 0 0 0 5px rgba(30, 70, 57, 0);
+    }
+    100% {
+      box-shadow: 0 0 0 0 rgba(30, 70, 57, 0);
+    }
+  }
+
+  .app-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app-nav {
+    display: none;
+    flex-direction: column;
+    gap: 0.05rem;
+    padding: 1.05rem 0.7rem 0.85rem;
+    border-right: 1px solid var(--app-line-soft);
+    background: #f4f0e6;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+
+  .app-nav-item {
+    padding: 0.42rem 0.55rem;
+    border-left: 1.5px solid transparent;
+    line-height: 1.3;
+  }
+
+  .app-nav-item.is-active {
+    border-left-color: var(--pine);
+    background: rgba(30, 70, 57, 0.055);
+    font-weight: 600;
+    color: var(--pine);
+  }
+
+  .app-nav-foot {
+    margin-top: auto;
+    padding: 0.7rem 0.55rem 0;
+    border-top: 1px solid var(--app-line-soft);
+    font-size: 0.61rem;
+    letter-spacing: 0.04em;
+    color: var(--dim);
+  }
+
+  .app-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 0;
+    min-height: 41rem;
+    padding: clamp(0.85rem, 2vw, 1.45rem);
+  }
+
+  .call-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem 1.1rem;
+    padding-bottom: 0.85rem;
+    border-bottom: 1px solid var(--app-line-soft);
+  }
+
+  .caller {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+
+  .caller-avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 50%;
+    background: var(--pine-soft);
+    color: var(--pine);
+    font-size: 0.76rem;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+  }
+
+  .caller-name {
+    font-size: 0.92rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+
+  .caller-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.32rem;
+    margin-top: 0.12rem;
+    font-size: 0.7rem;
+    line-height: 1.2;
+    color: var(--muted);
+  }
+
+  .waveform {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 1;
+    min-width: 7rem;
+    max-width: 14rem;
+    height: 1.9rem;
+    margin-left: auto;
+  }
+
+  .waveform i {
+    flex: 1;
+    max-width: 3px;
+    height: var(--h);
+    border-radius: 1px;
+    background: var(--pine);
+    opacity: 0.26;
+    transform: scaleY(0.26);
+    transform-origin: center;
+    transition: opacity 300ms ease;
+  }
+
+  .atlas-window.is-playing .waveform i {
+    opacity: 0.82;
+    animation: waveBar 820ms ease-in-out infinite alternate;
+    animation-delay: var(--d);
+  }
+
+  .atlas-window.is-complete .waveform i {
+    opacity: 0.38;
+    transform: scaleY(0.22);
+  }
+
+  @keyframes waveBar {
+    from {
+      transform: scaleY(0.18);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  .call-meta {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem;
+    font-size: 0.71rem;
+    line-height: 1.2;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .call-label {
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .call-agent {
+    font-weight: 550;
+    color: var(--ink);
+  }
+
+  .scenario-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem 1.1rem;
+  }
+
+  .scenario-label {
+    font-size: 0.56rem;
+    color: var(--dim);
+  }
+
+  .scenario-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.05rem;
+  }
+
+  .scenario-tab {
+    position: relative;
+    padding-bottom: 0.2rem;
+    font-family: var(--f-sans);
+    font-size: 0.77rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--muted);
+    transition: color 160ms ease;
+  }
+
+  .scenario-tab::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: var(--pine);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 300ms var(--ease);
+  }
+
+  .scenario-tab:hover {
+    color: var(--ink);
+  }
+
+  .scenario-tab.is-active {
+    font-weight: 600;
+    color: var(--pine);
+  }
+
+  .scenario-tab.is-active::after {
+    transform: scaleX(1);
+  }
+
+  .transcript-area {
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+    min-height: 20rem;
+  }
+
+  .transcript {
+    display: flex;
+    flex-direction: column;
+    gap: 0.62rem;
+  }
+
+  .transcript-area :global(.turn) {
+    animation: turnIn 360ms var(--ease-soft) both;
+  }
+
+  .transcript-area :global(.turn-meta) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.3rem 0.6rem;
+    margin-bottom: 0.24rem;
+    font-size: 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  .transcript-area :global(.turn-text) {
+    font-size: 0.89rem;
+    line-height: 1.58;
+  }
+
+  .transcript-area :global(.turn--caller) {
+    padding: 0.1rem 0;
+  }
+
+  .transcript-area :global(.turn--caller .turn-text) {
+    color: var(--ink-soft);
+  }
+
+  .transcript-area :global(.turn--atlas) {
+    padding: 0.7rem 0.82rem;
+    border: 1px solid rgba(30, 70, 57, 0.14);
+    border-radius: 3px;
+    background: #eff3ec;
+  }
+
+  .transcript-area :global(.turn--atlas .turn-meta) {
+    color: var(--pine);
+  }
+
+  .transcript-area :global(.turn--atlas .turn-text) {
+    color: var(--ink);
+  }
+
+  .transcript-area :global(.turn-source) {
+    padding: 0.12rem 0.36rem;
+    border: 1px solid rgba(30, 70, 57, 0.2);
+    border-radius: 2px;
+    background: rgba(250, 247, 240, 0.7);
+    font-size: 0.56rem;
+    font-weight: 550;
+    letter-spacing: 0.03em;
+    text-transform: none;
+    color: var(--pine);
+  }
+
+  .transcript-area :global(.source-card) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.7rem 0.85rem;
+    border-left: 2px solid var(--pine);
+    background: rgba(30, 70, 57, 0.055);
+    animation: turnIn 360ms var(--ease-soft) both;
+  }
+
+  .transcript-area :global(.source-card.is-signal) {
+    border-left-color: var(--copper);
+    background: rgba(185, 101, 59, 0.07);
+  }
+
+  .transcript-area :global(.source-eyebrow) {
+    font-size: 0.58rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--pine);
+  }
+
+  .transcript-area :global(.source-card.is-signal .source-eyebrow) {
+    color: var(--copper);
+  }
+
+  .transcript-area :global(.source-title) {
+    font-size: 0.82rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+
+  .transcript-area :global(.source-text) {
+    font-size: 0.83rem;
+    line-height: 1.52;
+    color: var(--ink-soft);
+  }
+
+  .transcript-area :global(.source-text mark) {
+    background: transparent;
+    font-weight: 600;
+    color: var(--pine);
+  }
+
+  .transcript-area :global(.source-card.is-signal .source-text mark) {
+    color: var(--copper);
+  }
+
+  .transcript-area :global(.outcome-card) {
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 0.6rem 0.75rem;
+    padding: 0.78rem 0.88rem;
+    border-radius: 3px;
+    background: var(--pine);
+    color: var(--on-dark);
+    animation: turnIn 360ms var(--ease-soft) both;
+  }
+
+  .transcript-area :global(.outcome-card.is-signal) {
+    background: #7b4a2e;
+  }
+
+  .transcript-area :global(.outcome-check) {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 1.45rem;
+    height: 1.45rem;
+    border: 1px solid rgba(239, 234, 224, 0.42);
+    border-radius: 50%;
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: var(--on-dark);
+  }
+
+  .transcript-area :global(.outcome-body) {
+    flex: 1;
+    min-width: 8rem;
+  }
+
+  .transcript-area :global(.outcome-eyebrow) {
+    font-size: 0.56rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    color: var(--sage);
+  }
+
+  .transcript-area :global(.outcome-card.is-signal .outcome-eyebrow) {
+    color: #efc9b0;
+  }
+
+  .transcript-area :global(.outcome-title) {
+    margin-top: 0.22rem;
+    font-family: var(--f-serif);
+    font-weight: 450;
+    font-size: 1.12rem;
+    line-height: 1.15;
+    color: var(--on-dark);
+  }
+
+  .transcript-area :global(.outcome-detail) {
+    margin-top: 0.15rem;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: rgba(239, 234, 224, 0.86);
+  }
+
+  .transcript-area :global(.outcome-sub) {
+    margin-top: 0.28rem;
+    font-size: 0.65rem;
+    line-height: 1.45;
+    color: rgba(239, 234, 224, 0.62);
+  }
+
+  .transcript-area :global(.outcome-badge) {
+    align-self: center;
+    padding: 0.24rem 0.48rem;
+    border: 1px solid rgba(239, 234, 224, 0.32);
+    border-radius: 2px;
+    font-size: 0.58rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: var(--on-dark);
+  }
+
+  @keyframes turnIn {
+    from {
+      opacity: 0;
+      transform: translateY(7px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .console-noscript {
+    font-size: 0.82rem;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .app-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    margin-top: auto;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--app-line-soft);
+  }
+
+  .text-action {
+    padding-bottom: 0.12rem;
+    border-bottom: 1px solid rgba(21, 22, 17, 0.24);
+    font-family: var(--f-sans);
+    font-size: 0.73rem;
+    font-weight: 550;
+    line-height: 1.2;
+    color: var(--ink-soft);
+    transition:
+      color 160ms ease,
+      border-color 160ms ease;
+  }
+
+  .text-action:hover {
+    color: var(--pine);
+    border-color: var(--pine);
+  }
+
+  .app-actions-note {
+    margin-left: auto;
+    font-size: 0.67rem;
+    color: var(--dim);
+  }
+
+  @container (min-width: 960px) {
+    .app-body {
+      grid-template-columns: 10.5rem minmax(0, 1fr);
+    }
+
+    .app-nav {
+      display: flex;
+    }
+  }
+
+  @container (min-width: 640px) and (max-width: 959px) {
+    .app-main {
+      min-height: 43rem;
+    }
+  }
+
+  @container (max-width: 640px) {
+    .app-state {
+      display: none;
+    }
+
+    .waveform {
+      flex: 1 1 100%;
+      max-width: none;
+      margin-left: 0;
+      height: 1.55rem;
+      order: 4;
+    }
+
+    .app-main {
+      min-height: 60rem;
+      gap: 0.7rem;
+    }
+
+    .app-actions-note {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
+
+    .transcript-area {
+      min-height: 19rem;
+    }
+  }
+
+  /* ---------- Case notes ---------- */
+
+  .case-notes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.75rem 4rem;
+    margin-top: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .case-note {
+    max-width: 46ch;
+  }
+
+  .case-note + .case-note {
+    max-width: 53ch;
+  }
+
+  .note-label {
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  .case-note p {
+    margin-top: 0.95rem;
+    font-size: 0.94rem;
+    line-height: 1.7;
+    color: var(--ink-soft);
+  }
+
+  .detail-list {
+    display: grid;
+    gap: 0.55rem;
+    margin-top: 1.1rem;
+    padding-top: 1.05rem;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .detail-list li {
+    display: grid;
+    grid-template-columns: 0.5rem minmax(0, 1fr);
+    gap: 0.65rem;
+    align-items: baseline;
+    font-size: 0.87rem;
+    line-height: 1.58;
+    color: var(--ink-soft);
+  }
+
+  .detail-mark {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--pine);
+    transform: translateY(-2px);
+  }
+
+  .case-note .case-close {
+    margin-top: 1.25rem;
+    font-family: var(--f-serif);
+    font-style: italic;
+    font-size: 0.97rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  @media (min-width: 900px) {
+    .case-head {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      align-items: end;
+    }
+
+    .case-meta {
+      justify-self: end;
+      width: 100%;
+      max-width: 22rem;
+    }
+
+    .case-notes {
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    }
+  }
+</style>
